@@ -1,0 +1,127 @@
+"""Bloomkeepers controller for Raspberry Pi Pico 2 W (MicroPython).
+
+Install this and a filled-in config.py on each board. One board uses PLAYER=1,
+the other PLAYER=2. Keep the stick untouched during the first second of boot.
+"""
+
+import network
+import socket
+import time
+import ujson
+from machine import ADC, Pin
+
+import config
+
+
+PORT = 41234
+SEND_INTERVAL_MS = 33
+DEBOUNCE_MS = 20
+DEADZONE = 0.12
+
+if config.PLAYER not in (1, 2):
+    raise ValueError("PLAYER must be 1 or 2")
+
+stick_x = ADC(Pin(26))
+stick_y = ADC(Pin(27))
+
+
+class Button:
+    def __init__(self, gpio):
+        self.pin = Pin(gpio, Pin.IN, Pin.PULL_UP)
+        self.stable = self.pin.value()
+        self.last_raw = self.stable
+        self.changed_at = time.ticks_ms()
+
+    def pressed(self, now):
+        raw = self.pin.value()
+        if raw != self.last_raw:
+            self.last_raw = raw
+            self.changed_at = now
+        if time.ticks_diff(now, self.changed_at) >= DEBOUNCE_MS:
+            self.stable = raw
+        return self.stable == 0
+
+
+attack = Button(14)
+defend = Button(13)
+ability = Button(12)
+stick_click = Button(15)  # Wired for future use; not a game action.
+
+
+def calibrate_center():
+    # The stick must be released while these samples are taken.
+    total_x = 0
+    total_y = 0
+    for _ in range(32):
+        total_x += stick_x.read_u16()
+        total_y += stick_y.read_u16()
+        time.sleep_ms(20)
+    return total_x // 32, total_y // 32
+
+
+def axis(value, center, invert):
+    span = (65535 - center) if value >= center else center
+    if span == 0:
+        return 0.0
+    scaled = (value - center) / span
+    if invert:
+        scaled = -scaled
+    magnitude = abs(scaled)
+    if magnitude < DEADZONE:
+        return 0.0
+    # Remove the dead zone while retaining full speed at the ends.
+    result = (magnitude - DEADZONE) / (1.0 - DEADZONE)
+    if result > 1.0:
+        result = 1.0
+    return round(result if scaled > 0 else -result, 3)
+
+
+def connect(wlan):
+    while not wlan.isconnected():
+        print("Connecting to Wi-Fi...")
+        wlan.active(True)
+        if config.WIFI_PASSWORD:
+            wlan.connect(config.WIFI_SSID, config.WIFI_PASSWORD)
+        else:
+            wlan.connect(config.WIFI_SSID)
+        started = time.ticks_ms()
+        while not wlan.isconnected() and time.ticks_diff(time.ticks_ms(), started) < 15000:
+            time.sleep_ms(250)
+        if not wlan.isconnected():
+            print("Wi-Fi unavailable; retrying")
+            wlan.disconnect()
+            time.sleep_ms(1000)
+    print("Wi-Fi connected:", wlan.ifconfig()[0])
+
+
+center_x, center_y = calibrate_center()
+print("Joystick center:", center_x, center_y)
+wlan = network.WLAN(network.STA_IF)
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+destination = (config.HOST_IP, PORT)
+last_debug = time.ticks_ms()
+
+while True:
+    if not wlan.isconnected():
+        connect(wlan)
+
+    now = time.ticks_ms()
+    packet = {
+        "player": config.PLAYER,
+        "x": axis(stick_x.read_u16(), center_x, config.INVERT_X),
+        "y": axis(stick_y.read_u16(), center_y, config.INVERT_Y),
+        "attack": attack.pressed(now),
+        "defend": defend.pressed(now),
+        "ability": ability.pressed(now),
+    }
+    click = stick_click.pressed(now)
+    try:
+        sock.sendto(ujson.dumps(packet).encode(), destination)
+    except OSError as exc:
+        print("UDP send failed:", exc)
+        time.sleep_ms(250)
+
+    if config.DEBUG and time.ticks_diff(now, last_debug) >= 1000:
+        print(packet, "stick click:", click)
+        last_debug = now
+    time.sleep_ms(SEND_INTERVAL_MS)

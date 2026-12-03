@@ -1,0 +1,5 @@
+import {useMemo,useEffect} from 'react';
+import {CanvasTexture,SRGBColorSpace} from 'three';
+import type {CombatText} from './game';
+function NumberSprite({entry:e}:{entry:CombatText}){const texture=useMemo(()=>{const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;const c=canvas.getContext('2d')!;c.textAlign='center';c.textBaseline='middle';c.font=`bold ${e.text==='BLOCK'?40:66}px Arial`;c.strokeStyle='#101821';c.lineWidth=9;c.strokeText(e.text,128,64);c.fillStyle=e.color;c.fillText(e.text,128,64);const t=new CanvasTexture(canvas);t.colorSpace=SRGBColorSpace;return t},[e.text,e.color]);useEffect(()=>()=>texture.dispose(),[texture]);return <sprite position={[e.x,e.y+e.age*.9,e.z]} scale={[1.2,.6,1]} renderOrder={20}><spriteMaterial map={texture} transparent opacity={Math.min(1,(1.1-e.age)*3)} depthWrite={false} depthTest={false} toneMapped={false}/></sprite>}
+export function CombatNumbers({entries}:{entries:CombatText[]}){return <>{entries.map(e=><NumberSprite key={e.id} entry={e}/>)}</>}

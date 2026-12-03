@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1120" viewBox="0 0 1200 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Compact soldered wiring for one Bloomkeepers controller</title>
+  <desc id="desc">Top: female-to-female jumper wires connect the joystick to Pico pins. Bottom: three cut female-ended leads connect Pico GPIO pins to soldered button NO tabs, and one female-ended lead connects Pico ground to the three soldered COM tabs through a shared ground wire.</desc>
+  <rect width="1200" height="1120" fill="#f7fafc"/>
+  <text x="55" y="65" fill="#152238" font-family="Arial,sans-serif" font-size="34" font-weight="700">One controller, loose on a table</text>
+  <text x="55" y="100" fill="#46566a" font-family="Arial,sans-serif" font-size="20">Nothing is mounted in the shell. USB powers the Pico during testing.</text>
+
+  <rect x="35" y="130" width="1130" height="355" rx="22" fill="#ffffff" stroke="#d2dde7" stroke-width="2"/>
+  <circle cx="85" cy="177" r="23" fill="#168a80"/><text x="78" y="186" fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="700">1</text>
+  <text x="125" y="185" fill="#152238" font-family="Arial,sans-serif" font-size="25" font-weight="700">Joystick: female-to-female jumper wires</text>
+  <text x="125" y="214" fill="#46566a" font-family="Arial,sans-serif" font-size="17">Small black socket on each end slides over a metal pin.</text>
+
+  <rect x="80" y="240" width="310" height="215" rx="13" fill="#b8d6f2" stroke="#527ca0" stroke-width="3"/>
+  <text x="102" y="273" fill="#102944" font-family="Arial,sans-serif" font-size="24" font-weight="700">Pico 2 W header</text>
+  <text x="102" y="297" fill="#334f69" font-family="Arial,sans-serif" font-size="15">Pin list, not physical board layout</text>
+  <rect x="840" y="240" width="275" height="215" rx="13" fill="#d4e9cb" stroke="#66875f" stroke-width="3"/>
+  <circle cx="930" cy="345" r="45" fill="#465b48"/><circle cx="930" cy="345" r="25" fill="#1b3125"/>
+  <text x="867" y="273" fill="#1e3a22" font-family="Arial,sans-serif" font-size="23" font-weight="700">Joystick module</text>
+  <g font-family="Arial,sans-serif" font-size="18" font-weight="700">
+    <text x="105" y="326" fill="#263542">GND · pin 33</text>
+    <text x="105" y="354" fill="#263542">3V3 · pin 36</text>
+    <text x="105" y="382" fill="#263542">GP26 · pin 31</text>
+    <text x="105" y="410" fill="#263542">GP27 · pin 32</text>
+    <text x="105" y="438" fill="#263542">GP15 · pin 20</text>
+    <text x="1000" y="326" fill="#263542">GND</text>
+    <text x="1000" y="354" fill="#263542">+5V*</text>
+    <text x="1000" y="382" fill="#263542">VRx</text>
+    <text x="1000" y="410" fill="#263542">VRy</text>
+    <text x="1000" y="438" fill="#263542">SW</text>
+  </g>
+  <g stroke-linecap="round" stroke-width="7">
+    <path d="M392 320 H836" stroke="#333a44"/>
+    <path d="M392 348 H836" stroke="#d64747"/>
+    <path d="M392 376 H836" stroke="#e2aa32"/>
+    <path d="M392 404 H836" stroke="#447bc1"/>
+    <path d="M392 432 H836" stroke="#9a69b9"/>
+  </g>
+  <g fill="#1f2933">
+    <rect x="385" y="311" width="21" height="18" rx="3"/><rect x="824" y="311" width="21" height="18" rx="3"/>
+    <rect x="385" y="339" width="21" height="18" rx="3"/><rect x="824" y="339" width="21" height="18" rx="3"/>
+    <rect x="385" y="367" width="21" height="18" rx="3"/><rect x="824" y="367" width="21" height="18" rx="3"/>
+    <rect x="385" y="395" width="21" height="18" rx="3"/><rect x="824" y="395" width="21" height="18" rx="3"/>
+    <rect x="385" y="423" width="21" height="18" rx="3"/><rect x="824" y="423" width="21" height="18" rx="3"/>
+  </g>
+  <text x="460" y="275" fill="#8b3030" font-family="Arial,sans-serif" font-size="16" font-weight="700">*Joystick “+5V” marking: use Pico 3V3.</text>
+
+  <rect x="35" y="510" width="1130" height="570" rx="22" fill="#ffffff" stroke="#d2dde7" stroke-width="2"/>
+  <circle cx="85" cy="557" r="23" fill="#168a80"/><text x="78" y="566" fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="700">2</text>
+  <text x="125" y="565" fill="#152238" font-family="Arial,sans-serif" font-size="25" font-weight="700">Buttons: cut jumper wires, solder to tabs</text>
+  <text x="125" y="594" fill="#46566a" font-family="Arial,sans-serif" font-size="17">Keep the female sockets at the Pico. Solder the cut ends to the switch tabs and insulate them.</text>
+  <rect x="80" y="620" width="310" height="400" rx="13" fill="#b8d6f2" stroke="#527ca0" stroke-width="3"/>
+  <text x="102" y="655" fill="#102944" font-family="Arial,sans-serif" font-size="24" font-weight="700">Pico 2 W header</text>
+  <text x="102" y="683" fill="#334f69" font-family="Arial,sans-serif" font-size="15">Pin list, not physical board layout</text>
+  <g fill="#263542" font-family="Arial,sans-serif" font-size="19" font-weight="700">
+    <text x="105" y="723">GP14 · pin 19</text>
+    <text x="105" y="808">GP13 · pin 17</text>
+    <text x="105" y="893">GP12 · pin 16</text>
+    <text x="105" y="978">GND · pin 18</text>
+  </g>
+  <text x="475" y="636" fill="#46566a" font-family="Arial,sans-serif" font-size="16">One female socket at the Pico end of each wire</text>
+  <text x="480" y="675" fill="#46566a" font-family="Arial,sans-serif" font-size="15">wire → heat shrink → soldered NO tab</text>
+
+  <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M392 715 H820" stroke="#d9a522"/>
+    <path d="M392 800 H820" stroke="#447bc1"/>
+    <path d="M392 885 H820" stroke="#9a69b9"/>
+    <path d="M392 970 H500 V1025 H1120 V735" stroke="#333a44"/>
+    <path d="M1120 735 H1045 M1120 820 H1045 M1120 905 H1045" stroke="#333a44"/>
+  </g>
+  <g fill="#1f2933">
+    <rect x="385" y="706" width="21" height="18" rx="3"/>
+    <rect x="385" y="791" width="21" height="18" rx="3"/>
+    <rect x="385" y="876" width="21" height="18" rx="3"/>
+    <rect x="385" y="961" width="21" height="18" rx="3"/>
+  </g>
+  <g fill="#59626a">
+    <rect x="790" y="707" width="30" height="16" rx="3"/>
+    <rect x="790" y="792" width="30" height="16" rx="3"/>
+    <rect x="790" y="877" width="30" height="16" rx="3"/>
+    <rect x="1045" y="727" width="26" height="16" rx="3"/>
+    <rect x="1045" y="812" width="26" height="16" rx="3"/>
+    <rect x="1045" y="897" width="26" height="16" rx="3"/>
+  </g>
+  <g stroke="#8d837a" stroke-width="3" fill="#ece8e3">
+    <rect x="820" y="695" width="225" height="60" rx="13"/>
+    <rect x="820" y="780" width="225" height="60" rx="13"/>
+    <rect x="820" y="865" width="225" height="60" rx="13"/>
+  </g>
+  <g fill="#9b9b9b">
+    <rect x="810" y="708" width="12" height="14"/>
+    <rect x="1043" y="728" width="12" height="14"/>
+    <rect x="810" y="793" width="12" height="14"/>
+    <rect x="1043" y="813" width="12" height="14"/>
+    <rect x="810" y="878" width="12" height="14"/>
+    <rect x="1043" y="898" width="12" height="14"/>
+  </g>
+  <circle cx="955" cy="725" r="22" fill="#50a36a" stroke="#2e7144" stroke-width="3"/>
+  <circle cx="955" cy="810" r="22" fill="#4b85c0" stroke="#2e5d91" stroke-width="3"/>
+  <circle cx="955" cy="895" r="22" fill="#f8f8f2" stroke="#a3a39d" stroke-width="3"/>
+  <g fill="#263542" font-family="Arial,sans-serif" font-size="17" font-weight="700">
+    <text x="836" y="734">ATTACK</text>
+    <text x="836" y="819">DEFEND</text>
+    <text x="836" y="904">ABILITY</text>
+  </g>
+  <g fill="#46566a" font-family="Arial,sans-serif" font-size="14" font-weight="700">
+    <text x="784" y="701">NO</text><text x="1052" y="722">COM</text>
+    <text x="784" y="786">NO</text><text x="1052" y="807">COM</text>
+    <text x="784" y="871">NO</text><text x="1052" y="892">COM</text>
+  </g>
+  <text x="671" y="1055" fill="#334f69" font-family="Arial,sans-serif" font-size="17" font-weight="700">One shared ground wire links all three COM tabs</text>
+</svg>
