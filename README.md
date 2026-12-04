@@ -25,18 +25,31 @@ npm run dev
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and choose a game from the arcade. For Bloomkeepers, wait for **Enter the grove** to become available. Choose **Boss practice** to skip directly to the guardian, or play the full sequence.
 
-### Open it from a Mac connected over SSH/Tailscale
+### Play from the Mac (Linux PC serves the game over Tailscale)
 
-Run Vite on the Linux machine's private Tailscale address instead of localhost, and bind the controller bridge to that same address. For this session the Linux address is `100.105.184.42`:
+The Linux PC only serves the page; the game runs in the Mac's browser, so it plays the same at home or away. The Pico controller talks to a bridge on the Mac, not to the PC.
+
+**Start (on the Linux PC, e.g. over SSH from the Mac):**
 
 ```sh
-npx vite --host 100.105.184.42 --port 5173
-WS_HOST=100.105.184.42 npm run bridge
+cd ~/Coding/bloomkeepers && npm run remote
 ```
 
-Run those in separate terminals, then open `http://100.105.184.42:5173/` in the Mac browser. The game uses the browser page's hostname for its WebSocket controller connection, so the bridge is reached at `ws://100.105.184.42:8787`. The Pico firmware's `HOST_IP` must be an address the Pico can reach on its own Wi-Fi network; that may differ from the Linux Tailscale address. The bridge's WebSocket has no authentication, so bind it only to a trusted private interface. The Tailscale address may change on another machine or network; check the current SSH server address before rerunning these commands.
+It prints the URL, e.g. `http://100.105.184.42:5173/?controller=mac`. It keeps running after you close SSH. `npm run remote:status` shows whether it is up; `npm run remote:stop` stops it. It binds only to the Tailscale address, so it is not exposed on the home network.
 
-If the Mac can SSH to this machine but cannot open the private web port directly, start a new Mac terminal with `ssh -N -L 5173:100.105.184.42:5173 -L 8787:100.105.184.42:8787 gelo@100.105.184.42`, then open `http://127.0.0.1:5173/` on the Mac. Keep that terminal open while playing.
+**On the Mac:**
+
+1. Plug in the Pico (it starts sending on its own).
+2. In a terminal, start the bridge and leave it open: `cd ~/bloomkeepers-controller/bridge && node server.mjs`
+3. Open the URL from step 1. The header should say `CONTROLLER CONNECTED`.
+
+Keyboard play works without the Pico or bridge; drop `?controller=mac` from the URL.
+
+**Away from home (e.g. at school):** this works as long as the PC is on, awake, and on Tailscale, and the Mac is on Tailscale. SSH in with `ssh gelo@100.105.184.42` and run `npm run remote` as above. The catch is the Pico: it must share a Wi-Fi network with the Mac, and it cannot join eduroam. Use an iPhone hotspot with **Maximize Compatibility** on, join both the Mac and the Pico to it, then rerun `~/bloomkeepers-controller/setup-mac.sh` so the Pico gets the hotspot's name/password and the Mac's new `HOST_IP` (the script asks for both). Run it again at home to switch back. If the PC sleeps or reboots, Tailscale or the server will be down: SSH in and `npm run remote` again.
+
+The Mac-side setup (first time, or after changing Wi-Fi) is in [docs/MAC_CONTROLLER.md](docs/MAC_CONTROLLER.md).
+
+If the Mac can SSH to the PC but cannot open port 5173 directly, run `ssh -N -L 5173:100.105.184.42:5173 gelo@100.105.184.42` in a spare Mac terminal and open `http://127.0.0.1:5173/?controller=mac` instead.
 
 ## Bloomkeepers controls
 

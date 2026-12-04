@@ -7,3 +7,5 @@ firmware/config.py
 firmware/__pycache__/
 .DS_Store
 *.blend1
+.remote-vite.pid
+.remote-vite.log
