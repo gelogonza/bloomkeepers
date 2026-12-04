@@ -49,6 +49,14 @@ Keyboard play works without the Pico or bridge; drop `?controller=mac` from the 
 
 The Mac-side setup (first time, or after changing Wi-Fi) is in [docs/MAC_CONTROLLER.md](docs/MAC_CONTROLLER.md).
 
+**Powering the Pico:** it sends input over Wi-Fi, so it does not need to be plugged into the Mac. Any USB power works:
+
+- A phone charger in the wall.
+- A USB power bank, which makes the controller wireless. Some banks switch off when a device draws very little power; if the controller cuts out after a minute or two, try a different bank.
+- Batteries built into the case: 1.8–5.5 V into the Pico's VSYS pin (physical pin 39), for example 3×AA or a LiPo with a charging board. This needs extra wiring and room in the case, so it is a later project.
+
+It still needs the same Wi-Fi as the Mac and the Mac bridge running. Keep the stick centred for the first second after power-on while it calibrates. Plug it into the Mac only for setup (copying firmware/config, changing Wi-Fi with `setup-mac.sh`) or to watch live readings with `.venv/bin/mpremote resume repl` from `~/bloomkeepers-controller`.
+
 If the Mac can SSH to the PC but cannot open port 5173 directly, run `ssh -N -L 5173:100.105.184.42:5173 gelo@100.105.184.42` in a spare Mac terminal and open `http://127.0.0.1:5173/?controller=mac` instead.
 
 ## Bloomkeepers controls
