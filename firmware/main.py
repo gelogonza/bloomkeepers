@@ -110,6 +110,21 @@ def connect(wlan):
 
 center_x, center_y = calibrate_center()
 print("Joystick center:", center_x, center_y)
+# SWAP_XY: the stick is mounted turned 90 degrees, so its X pin reads up/down.
+SWAP_XY = getattr(config, "SWAP_XY", False)
+
+
+def horizontal():
+    if SWAP_XY:
+        return stick_y.read_u16(), center_y
+    return stick_x.read_u16(), center_x
+
+
+def vertical():
+    if SWAP_XY:
+        return stick_x.read_u16(), center_x
+    return stick_y.read_u16(), center_y
+
 wlan = network.WLAN(network.STA_IF)
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 destination = (config.HOST_IP, PORT)
@@ -122,8 +137,8 @@ while True:
     now = time.ticks_ms()
     packet = {
         "player": config.PLAYER,
-        "x": axis(stick_x.read_u16(), center_x, config.INVERT_X),
-        "y": axis(stick_y.read_u16(), center_y, config.INVERT_Y),
+        "x": axis(*horizontal(), config.INVERT_X),
+        "y": axis(*vertical(), config.INVERT_Y),
         "attack": attack.pressed(now),
         "defend": defend.pressed(now),
         "ability": ability.pressed(now),

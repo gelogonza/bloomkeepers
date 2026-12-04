@@ -17,6 +17,9 @@ STICK_CLICK_PIN = 15        # Used for diagnostics; may also be an action pin
 # Reverse an axis if the character moves opposite the stick on your assembled unit.
 INVERT_X = False
 INVERT_Y = False
+# Set True if the stick is mounted turned 90 degrees (up/down moves x).
+# Swapping happens first; INVERT_X/INVERT_Y then apply to the on-screen axes.
+SWAP_XY = False
 
 # Print readings and connection status over USB while testing.
 DEBUG = False
