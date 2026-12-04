@@ -4,6 +4,9 @@ import {BloomkeepersGame,CharacterGallery} from './main';
 import {ArcadeGame,type ArcadeGameId} from './arcade/ArcadeGame';
 import {OneAxisGame,type OneAxisId} from './arcade/OneAxisGames';
 import {KeyboardInput,RemoteInput,combine,controllerUrl} from './input';
+import {drawThumbnail,THUMB_W,THUMB_H} from './arcade/thumbnails';
+import '@fontsource/bungee/400.css';
+import '@fontsource/press-start-2p/400.css';
 import './arcade/arcade.css';
 
 type GameId=ArcadeGameId|OneAxisId|'bloomkeepers';
@@ -32,21 +35,30 @@ function Arcade(){
  if(selected==='volley'||selected==='lantern')return <OneAxisGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;
  if(selected)return <ArcadeGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;
  const game=games[focused];
+ const connected=connection==='connected';
  return <main className="arcade-home">
-  <header className="arcade-header"><div className="arcade-mark">✳ <span>BLOOMKEEPERS<br/>ARCADE</span></div><span className={`status-pill ${connection==='connected'?'on':''}`}>{connection==='connected'?'CONTROLLER CONNECTED':`CONTROLLER ${connection.toUpperCase()}`}</span></header>
+  <div className="arcade-sky" aria-hidden="true"/>
+  <header className="arcade-header"><div className="marquee-title"><span className="marquee-top">BLOOMKEEPERS</span><span className="marquee-bottom">ARCADE</span></div><span className={`status-pill ${connected?'on':''}`}>{connected?'CONTROLLER CONNECTED':`CONTROLLER ${connection.toUpperCase()}`}</span></header>
   <div className="arcade-body">
-   <nav className="arcade-grid" aria-label="Arcade games" role="region">{games.map((g,index)=><button key={g.id} className={`arcade-card ${focused===index?'is-focused':''}`} onMouseEnter={()=>{focus.current=index;setFocused(index)}} onFocus={()=>{focus.current=index;setFocused(index)}} onClick={()=>setSelected(g.id)}><span className="card-number">{String(index+1).padStart(2,'0')}</span><strong>{g.name}</strong><span className={`fit-chip ${g.fit}`}>{g.fit==='axis'?'Up / down':'Full stick'}</span></button>)}</nav>
-   <section className={`arcade-preview preview-${game.id}`} aria-live="polite">
+   <nav className="arcade-grid" aria-label="Arcade games" role="region"><p className="list-title">SELECT GAME</p>{games.map((g,index)=><button key={g.id} className={`arcade-card ${focused===index?'is-focused':''}`} onMouseEnter={()=>{focus.current=index;setFocused(index)}} onFocus={()=>{focus.current=index;setFocused(index)}} onClick={()=>setSelected(g.id)}><span className="card-cursor" aria-hidden="true">▶</span><strong>{g.name}</strong><span className={`fit-chip ${g.fit}`}>{g.fit==='axis'?'▲▼':'✥'}<span className="sr-only">{g.fit==='axis'?' Up / down':' Full stick'}</span></span></button>)}</nav>
+   <section className={`cabinet cab-${game.id}`} aria-label={`${game.name} preview`}>
+    <div className="cab-marquee"><span>{game.name}</span></div>
+    <div className="cab-bezel"><div className="crt"><Thumbnail id={game.id}/><div className="crt-glass"/></div></div>
+    <div className="cab-panel">{game.controls.slice(0,4).map(([dot,label],i)=><div key={i} className="panel-control"><span className={`btn-dot ${dot}`}/><span>{label.split(' — ')[1]??label}</span></div>)}</div>
+   </section>
+   <section className="arcade-preview" aria-live="polite">
     <p className="arcade-kicker">{game.kind}</p>
     <h1>{game.name}</h1>
     <p className="preview-line">{game.line}</p>
     <ul className="preview-controls">{game.controls.map(([dot,label],i)=><li key={i}><span className={`btn-dot ${dot}`}/>{label}</li>)}</ul>
-    <p className={`preview-fit ${game.fit}`}>{game.fit==='axis'?'Plays with up / down only.':'Uses all stick directions.'}</p>
-    <button className="primary" onClick={()=>setSelected(game.id)}>Play ↗</button>
+    <p className={`preview-fit ${game.fit}`}>{game.fit==='axis'?'▲▼ UP / DOWN ONLY':'✥ NEEDS FULL STICK'}</p>
+    <button className="primary insert-coin" onClick={()=>setSelected(game.id)}><span className="btn-dot blue"/> PRESS BLUE TO PLAY</button>
    </section>
   </div>
-  <footer className="arcade-footer"><span>▲ ▼ Stick or W/S — choose</span><span><span className="btn-dot blue"/> Blue or F — play</span></footer>
+  <footer className="arcade-footer"><span>▲▼ STICK OR W/S — CHOOSE</span><span><span className="btn-dot blue"/> BLUE OR F — PLAY</span></footer>
  </main>;
 }
+
+function Thumbnail({id}:{id:string}){const ref=useRef<HTMLCanvasElement>(null);useEffect(()=>{const c=ref.current?.getContext('2d');if(!c)return;let raf=0;const start=performance.now();const loop=(now:number)=>{drawThumbnail(c,id,(now-start)/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf)},[id]);return <canvas ref={ref} width={THUMB_W} height={THUMB_H} aria-hidden="true"/>}
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode>{new URLSearchParams(location.search).has('characters')?<CharacterGallery/>:<Arcade/>}</React.StrictMode>);
