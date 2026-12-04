@@ -2,17 +2,51 @@ import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BloomkeepersGame,CharacterGallery} from './main';
 import {ArcadeGame,type ArcadeGameId} from './arcade/ArcadeGame';
+import {OneAxisGame,type OneAxisId} from './arcade/OneAxisGames';
 import {KeyboardInput,RemoteInput,combine,controllerUrl} from './input';
 import './arcade/arcade.css';
 
-const games:{id:ArcadeGameId|'bloomkeepers';name:string;line:string;kind:string}[]=[
- {id:'bloomkeepers',name:'Bloomkeepers',line:'Restore the sleeping grove. Solo by default; a friend can join.',kind:'MAIN GAME · 3D'},
- {id:'colorball',name:'Colorball',line:'Paint moving targets and keep your combo alive.',kind:'SCORE ATTACK · 3D'},
- {id:'asteroid',name:'Asteroid Alley',line:'Pilot the portfolio ship, shoot hazards, and survive.',kind:'SURVIVAL · 3D'},
- {id:'firefly',name:'Firefly Courier',line:'Carry fireflies through a shifting garden maze.',kind:'TIMED RUN · 3D'},
- {id:'wires',name:'Crossed Wires',line:'Switch between two characters and open the route together.',kind:'PUZZLE · 2D'},
+type GameId=ArcadeGameId|OneAxisId|'bloomkeepers';
+type Control=[dot:'stick'|'blue'|'wg'|'press',label:string];
+const move:Control=['stick','Stick — move'],exit:Control=['wg','White / Green — back to arcade'];
+const games:{id:GameId;name:string;line:string;kind:string;fit:'axis'|'full';controls:Control[]}[]=[
+ {id:'bloomkeepers',name:'Bloomkeepers',kind:'Main game · 3D adventure',fit:'full',line:'Restore the sleeping grove: untangle the roots, fight off the wilt, and face the guardian. Solo by default; a friend can join.',controls:[move,['blue','Blue — attack'],['wg','White / Green — block'],['press','Stick press — protect'],['wg','Hold White/Green + stick press — back to arcade']]},
+ {id:'volley',name:'Seed Volley',kind:'Duel · first to 5',fit:'axis',line:'Bat the seed past the grove spirit. Time a blue press just before it reaches you to smash it back faster.',controls:[['stick','Stick up / down — move paddle'],['blue','Blue — smash'],exit]},
+ {id:'lantern',name:'Lantern Run',kind:'Survival · 60 seconds',fit:'axis',line:'Steer a lantern through the night garden. Chain fireflies for a bigger combo and pulse away the thorns.',controls:[['stick','Stick up / down — steer'],['blue','Blue — pulse (clears thorns ahead)'],exit]},
+ {id:'colorball',name:'Colorball',kind:'Score attack · 45 seconds',fit:'full',line:'Paint moving targets in the direction you face and keep your combo alive.',controls:[move,['blue','Blue — fire paint'],exit]},
+ {id:'asteroid',name:'Asteroid Alley',kind:'Survival · 55 seconds',fit:'full',line:'Pilot the portfolio ship through incoming rocks and shoot a path.',controls:[move,['blue','Blue — shoot'],exit]},
+ {id:'firefly',name:'Firefly Courier',kind:'Timed run · 60 seconds',fit:'full',line:'Gather up to three fireflies and carry them to the nest while the maze shifts.',controls:[move,['blue','Blue — gather / deliver'],exit]},
+ {id:'wires',name:'Crossed Wires',kind:'Puzzle · no timer',fit:'full',line:'One stick, two characters. Park one on a switch to open the gate for the other.',controls:[move,['blue','Blue — switch character'],exit]},
 ];
 
-function Arcade(){const [selected,setSelected]=useState<ArcadeGameId|'bloomkeepers'|null>(null);const [focused,setFocused]=useState(0);const [connection,setConnection]=useState('offline');const focus=useRef(0);useEffect(()=>{if(selected)return;const keyboard=new KeyboardInput(),remote=new RemoteInput(controllerUrl());let raf=0,lastMove=0,lastAttack=false,lastPaint=0;const loop=(now:number)=>{const input=combine(keyboard.read(0),remote.read(0,now));if(Math.abs(input.y)>.5&&now-lastMove>220){focus.current=(focus.current+(input.y>0?1:games.length-1))%games.length;setFocused(focus.current);lastMove=now;}if(input.attack&&!lastAttack)setSelected(games[focus.current].id);lastAttack=input.attack;if(now-lastPaint>500){setConnection(remote.status);lastPaint=now;}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(raf);keyboard.dispose();remote.dispose()}},[selected]);useEffect(()=>{if(!selected)document.querySelectorAll('.arcade-card')[focused]?.scrollIntoView({block:'nearest'});},[focused,selected]);if(selected==='bloomkeepers')return <BloomkeepersGame onExit={()=>setSelected(null)}/>;if(selected)return <ArcadeGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;return <main className="arcade-home"><div className="arcade-orbit" aria-hidden="true"/><header className="arcade-header"><div className="arcade-mark">✳ <span>BLOOMKEEPERS<br/>ARCADE</span></div><span>CONTROLLER {connection.toUpperCase()} · FIVE GAMES</span></header><section className="arcade-intro"><p className="arcade-kicker">CHOOSE A GAME</p><h1>Five games.<br/><em>One controller.</em></h1><p>Start with the grove, or jump into a quick round. Every game works with one controller and a keyboard.</p></section><section className="arcade-grid" aria-label="Arcade games">{games.map((game,index)=><button key={game.id} className={`arcade-card arcade-card-${game.id} ${focused===index?'is-focused':''}`} onClick={()=>setSelected(game.id)}><span className="card-number">0{index+1}</span><span className="card-kind">{game.kind}</span><strong>{game.name}</strong><span className="card-line">{game.line}</span><span className="card-play">PLAY ↗</span></button>)}</section><footer className="arcade-footer">JOYSTICK UP / DOWN TO CHOOSE · ATTACK / F TO PLAY</footer></main>}
+function Arcade(){
+ const [selected,setSelected]=useState<GameId|null>(null);const [focused,setFocused]=useState(0);const [connection,setConnection]=useState('offline');const focus=useRef(0);
+ useEffect(()=>{if(selected)return;const keyboard=new KeyboardInput(),remote=new RemoteInput(controllerUrl());let raf=0,lastMove=0,lastAttack=true,lastPaint=0;
+  const loop=(now:number)=>{const input=combine(keyboard.read(0),remote.read(0,now));const axis=Math.abs(input.y)>=Math.abs(input.x)?input.y:input.x;
+   if(Math.abs(axis)>.5&&now-lastMove>220){focus.current=(focus.current+(axis>0?1:games.length-1))%games.length;setFocused(focus.current);lastMove=now;}
+   if(input.attack&&!lastAttack)setSelected(games[focus.current].id);lastAttack=input.attack;
+   if(now-lastPaint>500){setConnection(remote.status);lastPaint=now;}raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(raf);keyboard.dispose();remote.dispose()}},[selected]);
+ useEffect(()=>{if(!selected)document.querySelectorAll('.arcade-card')[focused]?.scrollIntoView({block:'nearest'});},[focused,selected]);
+ if(selected==='bloomkeepers')return <BloomkeepersGame onExit={()=>setSelected(null)}/>;
+ if(selected==='volley'||selected==='lantern')return <OneAxisGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;
+ if(selected)return <ArcadeGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;
+ const game=games[focused];
+ return <main className="arcade-home">
+  <header className="arcade-header"><div className="arcade-mark">✳ <span>BLOOMKEEPERS<br/>ARCADE</span></div><span className={`status-pill ${connection==='connected'?'on':''}`}>{connection==='connected'?'CONTROLLER CONNECTED':`CONTROLLER ${connection.toUpperCase()}`}</span></header>
+  <div className="arcade-body">
+   <nav className="arcade-grid" aria-label="Arcade games" role="region">{games.map((g,index)=><button key={g.id} className={`arcade-card ${focused===index?'is-focused':''}`} onMouseEnter={()=>{focus.current=index;setFocused(index)}} onFocus={()=>{focus.current=index;setFocused(index)}} onClick={()=>setSelected(g.id)}><span className="card-number">{String(index+1).padStart(2,'0')}</span><strong>{g.name}</strong><span className={`fit-chip ${g.fit}`}>{g.fit==='axis'?'Up / down':'Full stick'}</span></button>)}</nav>
+   <section className={`arcade-preview preview-${game.id}`} aria-live="polite">
+    <p className="arcade-kicker">{game.kind}</p>
+    <h1>{game.name}</h1>
+    <p className="preview-line">{game.line}</p>
+    <ul className="preview-controls">{game.controls.map(([dot,label],i)=><li key={i}><span className={`btn-dot ${dot}`}/>{label}</li>)}</ul>
+    <p className={`preview-fit ${game.fit}`}>{game.fit==='axis'?'Plays with up / down only.':'Uses all stick directions.'}</p>
+    <button className="primary" onClick={()=>setSelected(game.id)}>Play ↗</button>
+   </section>
+  </div>
+  <footer className="arcade-footer"><span>▲ ▼ Stick or W/S — choose</span><span><span className="btn-dot blue"/> Blue or F — play</span></footer>
+ </main>;
+}
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode>{new URLSearchParams(location.search).has('characters')?<CharacterGallery/>:<Arcade/>}</React.StrictMode>);

@@ -7,12 +7,20 @@ Bloomkeepers is the main game. The arcade now launches four short, self-containe
 | Game | One-controller loop | Joystick | Required button action | End condition |
 | --- | --- | --- | --- | --- |
 | Bloomkeepers | Restore the grove through the root puzzle, combat, and guardian | Move Ember | Attack, block, protect | Guardian defeated or Ember falls |
+| Seed Volley | Paddle duel against the grove spirit, first to 5 | Up/down only | Smash (timed press before the seed arrives) | Either side reaches 5 |
+| Lantern Run | Steer a lantern for 60 s, chain fireflies, avoid thorns | Up/down only | Pulse clears thorns ahead (2.5 s cooldown) | Timer ends or three thorn hits |
 | Colorball | Hit moving targets with paint and maintain a combo | Move in an arena | Fire paint | Timer ends; show score and best combo |
 | Asteroid Alley | Pilot through asteroids, shoot hazards, and score | Steer ship | Shoot | Ship destroyed or round timer ends; show high score |
 | Firefly Courier | Collect fireflies and carry them to a delivery point as routes change | Move through maze | Pick up or deliver | Timer ends; show deliveries |
 | Crossed Wires | Solve a short two-character spatial puzzle alone | Move selected character | Switch selected character; interact when needed | Both characters reach their goals |
 
 The four additional game descriptions are Angelo's direction. The current rounds use 45 seconds for Colorball, 55 for Asteroid Alley, and 60 for Firefly Courier. Crossed Wires has no timer. The primary action is attack / F in each game; other buttons are not required. Score bests are saved in browser local storage for the timed games. These values and level layouts need human playtesting.
+
+## Up/down-only games (added 2026-12-04)
+
+The demo controller's stick only reports up/down (left/right lead is not reading and there was no time to resolder before the deadline), so Seed Volley and Lantern Run were added. They use one axis plus blue/Attack; white-green/Defend exits like every short game. They read whichever axis is moving (`axisOf` in `src/arcade/OneAxisGames.tsx`), so they work with the stick mounted either way and with a fully working stick. Both draw on a 2D canvas. Difficulty values (spirit speed, thorn rate) need playtesting with the real controller.
+
+The arcade menu is now a single vertical list (so stick down always moves down) beside a large preview panel with the game's controls by button colour and a chip saying whether it needs up/down only or the full stick. The old gradient cards and landing-page headline were removed.
 
 ## Arcade structure
 
