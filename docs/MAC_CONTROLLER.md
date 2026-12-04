@@ -27,6 +27,8 @@ On Angelo's current assembled controller, the blue button reports GP16, while th
 
 Tested 2026-12-04 on that controller: blue → attack, white/green → defend, stick click → ability all register. The stick is mounted turned 90°, so its up/down reads on GP26; `SWAP_XY = True` plus `INVERT_Y = True` gives correct up/down (up = −1). Left/right does not register: GP27 stays at its centre value (~33200) while the stick is pushed left/right, so either the case blocks that tilt, the VRy lead is not making contact, or the module's second axis is faulty. Once fixed, check left/right direction and set `INVERT_X` if reversed.
 
+Verified in the browser the same day through the Mac bridge (apartment Wi-Fi, no hotspot needed): `CONTROLLER CONNECTED`, up/down moves the arcade menu, blue enters a game, blue starts/retries a short game, white/green returns to the arcade, and holding white/green + stick click for 1.5 s leaves Bloomkeepers.
+
 `firmware/setup-mac.sh` (included in the Mac bundle) installs mpremote, flashes MicroPython if the board is in BOOTSEL mode, writes `config.py` with this mapping, copies the firmware, starts the bridge, and shows live readings.
 
 ## 2. Run the bridge on the Mac
