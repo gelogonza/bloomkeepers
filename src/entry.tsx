@@ -4,7 +4,7 @@ import {BloomkeepersGame,CharacterGallery} from './main';
 import {ArcadeGame,type ArcadeGameId} from './arcade/ArcadeGame';
 import {OneAxisGame,type OneAxisId} from './arcade/OneAxisGames';
 import {KeyboardInput,RemoteInput,combine,controllerUrl} from './input';
-import {drawThumbnail,THUMB_W,THUMB_H} from './arcade/thumbnails';
+import {Cabinet3D} from './arcade/Cabinet3D';
 import '@fontsource/bungee/400.css';
 import '@fontsource/press-start-2p/400.css';
 import './arcade/arcade.css';
@@ -38,14 +38,10 @@ function Arcade(){
  const connected=connection==='connected';
  return <main className="arcade-home">
   <div className="arcade-sky" aria-hidden="true"/>
-  <header className="arcade-header"><div className="marquee-title"><span className="marquee-top">BLOOMKEEPERS</span><span className="marquee-bottom">ARCADE</span></div><span className={`status-pill ${connected?'on':''}`}>{connected?'CONTROLLER CONNECTED':`CONTROLLER ${connection.toUpperCase()}`}</span></header>
+  <header className="arcade-header"><h2 className="marquee-title"><span className="marquee-top">BLOOMKEEPERS</span><span className="marquee-bottom">ARCADE</span></h2><span className={`status-pill ${connected?'on':''}`}>{connected?'CONTROLLER CONNECTED':`CONTROLLER ${connection.toUpperCase()}`}</span></header>
   <div className="arcade-body">
    <nav className="arcade-grid" aria-label="Arcade games" role="region"><p className="list-title">SELECT GAME</p>{games.map((g,index)=><button key={g.id} className={`arcade-card ${focused===index?'is-focused':''}`} onMouseEnter={()=>{focus.current=index;setFocused(index)}} onFocus={()=>{focus.current=index;setFocused(index)}} onClick={()=>setSelected(g.id)}><span className="card-cursor" aria-hidden="true">▶</span><strong>{g.name}</strong><span className={`fit-chip ${g.fit}`}>{g.fit==='axis'?'▲▼':'✥'}<span className="sr-only">{g.fit==='axis'?' Up / down':' Full stick'}</span></span></button>)}</nav>
-   <section className={`cabinet cab-${game.id}`} aria-label={`${game.name} preview`}>
-    <div className="cab-marquee"><span>{game.name}</span></div>
-    <div className="cab-bezel"><div className="crt"><Thumbnail id={game.id}/><div className="crt-glass"/></div></div>
-    <div className="cab-panel">{game.controls.slice(0,4).map(([dot,label],i)=><div key={i} className="panel-control"><span className={`btn-dot ${dot}`}/><span>{label.split(' — ')[1]??label}</span></div>)}</div>
-   </section>
+   <section className="cabinet" aria-label={`${game.name} arcade cabinet`}><Cabinet3D id={game.id} name={game.name}/></section>
    <section className="arcade-preview" aria-live="polite">
     <p className="arcade-kicker">{game.kind}</p>
     <h1>{game.name}</h1>
@@ -59,6 +55,5 @@ function Arcade(){
  </main>;
 }
 
-function Thumbnail({id}:{id:string}){const ref=useRef<HTMLCanvasElement>(null);useEffect(()=>{const c=ref.current?.getContext('2d');if(!c)return;let raf=0;const start=performance.now();const loop=(now:number)=>{drawThumbnail(c,id,(now-start)/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf)},[id]);return <canvas ref={ref} width={THUMB_W} height={THUMB_H} aria-hidden="true"/>}
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode>{new URLSearchParams(location.search).has('characters')?<CharacterGallery/>:<Arcade/>}</React.StrictMode>);

@@ -22,6 +22,8 @@ The demo controller's stick only reports up/down (left/right lead is not reading
 
 The arcade menu is now a single vertical list (so stick down always moves down) beside a large preview panel with the game's controls by button colour and a chip saying whether it needs up/down only or the full stick. The old gradient cards and landing-page headline were removed.
 
+The menu is styled as a retro arcade (Bungee and Press Start 2P fonts, bundled via @fontsource, OFL). Its centrepiece is a 3D arcade cabinet modelled in Blender by `tools/build_arcade_cabinet.py` (`blender -b -P tools/build_arcade_cabinet.py` rebuilds `public/models/arcade-cabinet.glb` and `assets/source/arcade-cabinet.blend`). In the browser (`src/arcade/Cabinet3D.tsx`) the mesh named `Screen` plays the selected game's animated pixel-art preview (`src/arcade/thumbnails.ts`) and `Marquee` shows its name.
+
 ## Arcade structure
 
 The home screen presents Bloomkeepers first and provides a return path from every game. The joystick moves through the game cards; attack selects. Each game automatically tries the local controller bridge when opened, so the Pico can navigate, start, play, retry, and exit without clicking. Each game owns its state, rules, HUD, restart, and cleanup. A fresh WebSocket connection opens when switching games. Bloomkeepers's boss phases remain separate from the four shorter rounds.
