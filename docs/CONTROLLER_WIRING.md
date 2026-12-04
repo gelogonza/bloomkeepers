@@ -2,7 +2,7 @@
 
 ![Compact controller wiring: jumper wires between Pico and joystick, three soldered button signal leads, and one shared button ground](assets/bench-wiring.png)
 
-Build two identical controllers, changing only `PLAYER` in each board's `config.py`: `1` is Ember and `2` is Dew. Each has one analog joystick and three momentary buttons. The first print has one large opening and three smaller openings, but the current print is larger and thicker. Measure that print and the actual controls before drilling, tightening, or fixing wire lengths; the photos cannot establish fit or depth.
+Build one controller for Ember with `PLAYER = 1`. A second identical controller with `PLAYER = 2` is optional for Dew. Each has one analog joystick and three momentary buttons. The first print has one large opening and three smaller openings, but the current print is larger and thicker. Measure that print and the actual controls before drilling, tightening, or fixing wire lengths; the photos cannot establish fit or depth.
 
 ## Parts per controller
 
@@ -10,9 +10,11 @@ Build two identical controllers, changing only `PLAYER` in each board's `config.
 - Five female-to-female jumper wires for the joystick (four if leaving the stick-click switch disconnected). For the compact soldered button harness below, make four female-ended leads by cutting female-to-female jumpers; two jumpers yield four leads if each piece reaches after dry fitting, otherwise use longer jumpers or one jumper per lead. Add short stranded hookup wire for the shared ground, solder, and heat shrink. For a temporary no-solder test instead, use six female-Dupont-to-alligator-clip leads. Also use a micro-USB data cable for setup and USB power for play.
 - Standoffs or mounts and cable strain relief. Choose screw lengths after measuring the thicker print.
 
-The OLED and 1602 displays are outside the first working build. The joystick push switch is wired for diagnostics but has no game action; the three buttons cover the current actions.
+The OLED and 1602 displays are outside the first working build. The joystick push switch is diagnostic by default, but can serve as an action button through `STICK_CLICK_PIN` and one of the action pin settings in `config.py`.
 
-## Pin map — repeat on both Picos
+## Pin map — use for each Pico
+
+This is the default wiring. `firmware/config.py` can override the joystick and action-button GPIO numbers when an assembled controller uses different pins.
 
 Physical pin numbers assume the component side faces you, USB socket at the top. `GP` numbers are GPIO names, not physical pin numbers. See the official [Pico 2 W pinout](https://pip-assets.raspberrypi.com/categories/1088-raspberry-pi-pico-2-w/documents/RP-008305-DS-1-pico-2-w-pinout.pdf).
 
@@ -63,10 +65,10 @@ Disconnect USB power and check the switch tabs with a continuity meter before so
 
 1. Flash the Pico 2 W MicroPython UF2 using [Raspberry Pi's setup instructions](https://www.raspberrypi.com/documentation/microcontrollers/micropython.html). Select the board-specific image.
 2. Copy `firmware/main.py` and a copy of `firmware/config.example.py` named `config.py` to Pico 1. Enter your Wi-Fi credentials and the game computer's LAN IPv4 address. Set `PLAYER = 1`. The local `firmware/config.py` is ignored by Git.
-3. Do the same for Pico 2 with `PLAYER = 2`. Both Picos and the computer need a network path that allows UDP between them. At IU, [campus guidance](https://bulletin.indiana.edu/general/connecting-iu-network.html) directs IoT devices to IU PublicNet; follow its device-registration instructions. Set `WIFI_PASSWORD = ""` for an open SSID. An IU login on the computer does not by itself connect the Picos or prove that IU PublicNet can reach the computer on eduroam. Test that route on campus; a phone hotspot or local router remains a fallback. Use a compatible 2.4 GHz network.
+3. A second Pico is optional; if added, use `PLAYER = 2`. The Pico and bridge computer need a network path that allows UDP between them. At IU, [campus guidance](https://bulletin.indiana.edu/general/connecting-iu-network.html) directs IoT devices to IU PublicNet; follow its device-registration instructions. Set `WIFI_PASSWORD = ""` for an open SSID. An IU login on the computer does not by itself connect the Pico or prove that IU PublicNet can reach the computer on eduroam. Test that route on campus; a phone hotspot or local router remains a fallback. Use a compatible 2.4 GHz network.
 4. Leave each stick centered during the first second after power-on for center calibration. If a character drifts, restart with the stick untouched and inspect raw values and wiring.
-5. Run `npm run dev` and `npm run bridge` in separate terminals from the game directory. Open the game on that computer and click **Connect controllers**. The bridge receives UDP on port 41234; allow it through the computer's firewall if prompted.
+5. Run `npm run dev` and `npm run bridge` in separate terminals from the game directory. Open the game on that computer; it connects to the bridge automatically. To play from a Mac over a private SSH/Tailscale connection, use the remote-host commands in the README. The bridge receives UDP on port 41234; allow it through the computer's firewall if prompted.
 6. Move each stick and press each button. `x` is negative left; `y` is negative screen-up. If an axis is reversed, set `INVERT_X` or `INVERT_Y` to `True` on that controller and restart. The firmware sends complete press and release states about 30 times per second.
-7. Unplug one controller while moving: its keeper should stop after the 250 ms stale-input timeout, while the other continues. Test pause/replay and a complete co-op round before the demo.
+7. Unplug the controller while moving: Ember should stop after the 250 ms stale-input timeout. Test restart and a complete solo round before the demo. If a second controller is added later, test that one disconnect does not freeze the other.
 
 With `DEBUG = True`, the USB serial console prints outgoing packets and stick-click state each second. If Wi-Fi connects but the game does not move, confirm `HOST_IP` is the computer's LAN address (never `127.0.0.1`), both devices are on the same network, the bridge is running, and the browser says connected. This firmware and wiring map have not yet been verified on the physical boards or measured in the new enclosure.

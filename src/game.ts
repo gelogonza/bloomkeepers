@@ -11,7 +11,9 @@ export const actor=(x:number,z:number):Actor=>({x,z,hp:6,cooldown:0,invincible:0
 export type Effect={id:number;kind:'slash'|'bolt'|'impact'|'heal'|'shield'|'block'|'slam'|'quake'|'thornHit';x:number;z:number;tx:number;tz:number;age:number;duration:number;player:number;target?:Actor};
 export type CombatText={id:number;text:string;x:number;z:number;y:number;age:number;color:string};
 export type DamageRecord={time:number;amount:number;source:number};
-export function createGame(){return {phase:'title' as Phase,players:[actor(-1.6,4),actor(1.6,4)],enemies:[{...actor(-3,-2),hp:4},{...actor(3,-2),hp:4}],boss:{...actor(0,-3.4),hp:24},time:0,charge:0,restoration:0,bossClock:0,pulse:0,vulnerable:0,link:[0,0],attackKind:0,effects:[] as Effect[],nextEffect:1,cameraYaw:Math.PI/4,bossBrain:createBossBrain(),hazards:[] as Hazard[],thornballs:[] as Thornball[],combatText:[] as CombatText[],damageHistory:[] as DamageRecord[]};}
+export function createGame(playerCount:1|2=1){return {phase:'title' as Phase,players:playerCount===2?[actor(-1.6,4),actor(1.6,4)]:[actor(-1.6,4)],enemies:[{...actor(-3,-2),hp:4},{...actor(3,-2),hp:4}],boss:{...actor(0,-3.4),hp:24},time:0,charge:0,restoration:0,bossClock:0,pulse:0,vulnerable:0,link:[0,0],attackKind:0,effects:[] as Effect[],nextEffect:1,cameraYaw:Math.PI/4,bossBrain:createBossBrain(),hazards:[] as Hazard[],thornballs:[] as Thornball[],combatText:[] as CombatText[],damageHistory:[] as DamageRecord[]};}
+export function joinDew(g:Game){if(g.players.length===1&&g.phase!=='won'&&g.phase!=='lost'){const ember=g.players[0];g.players.push(actor(Math.min(6.5,ember.x+1),ember.z));g.charge=0;}}
+export function leaveDew(g:Game){if(g.players.length===2){g.players.pop();g.link=[0,0];g.charge=0;}}
 export type Game=ReturnType<typeof createGame>;
 export function move(a:Actor,x:number,z:number){const nx=Math.max(-6.5,Math.min(6.5,a.x+x)),nz=Math.max(-5.5,Math.min(5.5,a.z+z));if(!rocks.some(r=>Math.hypot(nx-r.x,nz-r.z)<r.r+.35)){a.x=nx;a.z=nz;}}
 function effect(g:Game,kind:Effect['kind'],p:Actor,i:number,target={x:p.x,z:p.z},duration=.6){const e:Effect={id:g.nextEffect++,kind,x:p.x,z:p.z,tx:target.x,tz:target.z,age:0,duration,player:i};g.effects.push(e);return e;}
@@ -45,10 +47,11 @@ export function tick(g:Game,inputs:Input[],dt:number){
 
  });
  if(g.players.every(p=>p.hp<=0)){g.phase='lost';g.hazards=[];g.thornballs=[];return;}
- if(g.phase==='puzzle'){const occupied=pads.every(pad=>g.players.some(p=>p.hp>0&&distance(p,pad)<.85));g.charge=occupied?Math.min(2,g.charge+dt):Math.max(0,g.charge-dt);if(g.charge>=2)g.phase='combat';}
+ if(g.phase==='puzzle'){const occupied=g.players.length===1?distance(g.players[0],pads[0])<.85:pads.every(pad=>g.players.some(p=>p.hp>0&&distance(p,pad)<.85));g.charge=occupied?Math.min(2,g.charge+dt):Math.max(0,g.charge-dt);if(g.charge>=2)g.phase='combat';}
  if(g.phase==='combat'){g.enemies.forEach(e=>{e.flash=Math.max(0,e.flash-dt);e.flinch=Math.max(0,e.flinch-dt);if(e.hp<=0||e.flinch>0)return;const target=g.players.filter(p=>p.hp>0).sort((a,b)=>distance(a,e)-distance(b,e))[0];if(!target)return;const d=distance(e,target);if(d>.7)move(e,(target.x-e.x)/d*dt*1.15,(target.z-e.z)/d*dt*1.15);if(d<.9){const i=g.players.indexOf(target);receiveHit(g,target,i,1);}});if(g.enemies.every(e=>e.hp<=0)){g.phase='boss';g.players.forEach(p=>p.hp=6);}}
  if(g.phase==='boss'){
- if(g.link.every(v=>v>0)&&distance(g.players[0],g.players[1])<4){g.vulnerable=4;g.link=[0,0];}
+ if(g.players.length===2&&g.link.every(v=>v>0)&&distance(g.players[0],g.players[1])<4){g.vulnerable=4;g.link=[0,0];}
+ if(g.players.length===1&&g.link[0]>0){g.vulnerable=4;g.link[0]=0;}
  updateBoss(g,dt,(p,i,n,blockable)=>receiveHit(g,p,i,n,blockable),(kind,x,z,duration)=>{effect(g,kind,{...g.boss,x,z},-1,{x,z},duration);});
  if(g.players.every(p=>p.hp<=0)){g.phase='lost';g.hazards=[];g.thornballs=[];}
 

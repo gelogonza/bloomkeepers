@@ -21,8 +21,15 @@ DEADZONE = 0.12
 if config.PLAYER not in (1, 2):
     raise ValueError("PLAYER must be 1 or 2")
 
-stick_x = ADC(Pin(26))
-stick_y = ADC(Pin(27))
+def configured_pin(name, default, allowed):
+    value = getattr(config, name, default)
+    if type(value) is not int or value not in allowed:
+        raise ValueError(name + " is not a supported GPIO pin")
+    return value
+
+
+stick_x = ADC(Pin(configured_pin("STICK_X_PIN", 26, (26, 27, 28))))
+stick_y = ADC(Pin(configured_pin("STICK_Y_PIN", 27, (26, 27, 28))))
 
 
 class Button:
@@ -42,10 +49,17 @@ class Button:
         return self.stable == 0
 
 
-attack = Button(14)
-defend = Button(13)
-ability = Button(12)
-stick_click = Button(15)  # Wired for future use; not a game action.
+button_pins = (
+    configured_pin("ATTACK_PIN", 14, range(23)),
+    configured_pin("DEFEND_PIN", 13, range(23)),
+    configured_pin("ABILITY_PIN", 12, range(23)),
+)
+if len(set(button_pins)) != 3:
+    raise ValueError("Button GPIO pins must be different")
+attack = Button(button_pins[0])
+defend = Button(button_pins[1])
+ability = Button(button_pins[2])
+stick_click = Button(configured_pin("STICK_CLICK_PIN", 15, range(23)))
 
 
 def calibrate_center():

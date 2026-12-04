@@ -1,5 +1,6 @@
 import {idle,type Input} from './game';
 export interface InputSource {read(player:number,now:number):Input;dispose():void}
+export const controllerUrl=()=>`ws://${new URLSearchParams(window.location.search).get('controller')==='mac'?'127.0.0.1':window.location.hostname}:8787`;
 const maps=[['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']];
 export class KeyboardInput implements InputSource {
  keys=new Set<string>();pending=new Set<string>();down=(e:KeyboardEvent)=>{if(maps.flat().includes(e.code)){e.preventDefault();if(!this.keys.has(e.code)&&maps.some(m=>m.slice(4).includes(e.code)))this.pending.add(e.code);this.keys.add(e.code);}};up=(e:KeyboardEvent)=>{this.keys.delete(e.code)};clear=()=>{this.keys.clear();this.pending.clear()};
@@ -17,6 +18,7 @@ export class RemoteInput implements InputSource {
  constructor(private url:string){this.connect();}
  connect(){if(this.closed)return;this.status='connecting';this.socket=new WebSocket(this.url);this.socket.onopen=()=>{this.status='connected'};this.socket.onmessage=e=>{try{const p=parsePacket(JSON.parse(e.data));if(p){const old=this.states[p.player].input;for(const key of ['attack','defend','ability'] as const)if(p.input[key]&&!old[key])this.pending[p.player][key]=true;this.states[p.player]={input:p.input,at:performance.now()};}}catch{/* Ignore malformed datagrams. */}};this.socket.onclose=()=>{this.status='offline';this.states.forEach(s=>s.at=-Infinity);this.pending=[idle(),idle()];if(!this.closed)this.timer=setTimeout(()=>this.connect(),1500);};this.socket.onerror=()=>this.socket?.close();}
  read(player:number,now:number){const s=this.states[player];const queued=this.pending[player];this.pending[player]=idle();return now-s.at<250?combine(s.input,queued):idle();}
+ recentlySeen(player:number,now:number){return now-this.states[player].at<2000;}
  dispose(){this.closed=true;clearTimeout(this.timer);this.socket?.close();}
 }
 export function combine(a:Input,b:Input):Input{return {x:Math.max(-1,Math.min(1,a.x+b.x)),y:Math.max(-1,Math.min(1,a.y+b.y)),attack:a.attack||b.attack,defend:a.defend||b.defend,ability:a.ability||b.ability};}

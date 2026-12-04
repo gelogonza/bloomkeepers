@@ -27,7 +27,7 @@ Implementation details below were checked against the current source. Test resul
 
 ## Project purpose and scope
 
-Bloomkeepers is a small cooperative action game for two people sharing one world and one screen. Its central interaction is coordination: the players occupy separate puzzle positions, support each other during combat, and combine abilities to make the guardian vulnerable.
+Bloomkeepers is a small solo action game with optional shared-screen co-op. Ember can complete the full encounter alone. When a second controller joins as Dew, the root puzzle and boss shell require coordination between the two players.
 
 The project began with a software-first constraint and a short demo deadline. The computer carries rendering, game state, collision checks, animation, and interface work. Pico 2 W devices are intended to act as wireless controllers. This keeps game complexity out of the microcontrollers and allows the entire adventure to be developed and rehearsed using a keyboard.
 
@@ -89,7 +89,7 @@ There is no lint script or preview npm script in the current package. Do not doc
 
 The built browser game is static content. The optional Node bridge is a separate process and is not included as a service in `dist/`. Asset URLs currently begin with `/models/` and `/portraits/`; hosting beneath a repository subdirectory requires checking those paths as well as Vite's base path. A successful local build alone does not establish subpath deployment support.
 
-The controller URL is currently a local, unencrypted WebSocket URL in `src/main.tsx`. Moving the browser to HTTPS or another computer requires revisiting that connection and its security model. The supported demo arrangement remains a locally served browser and bridge on the same computer.
+The controller URL is an unencrypted WebSocket using the page hostname and port 8787. The browser may run on a Mac reached through a private SSH/Tailscale network while Vite and the bridge run on Linux. Use `WS_HOST` to bind the bridge only to the trusted private interface. HTTPS hosting would require a secure WebSocket connection and a separate security review.
 
 ## Player controls and screens
 
@@ -129,7 +129,7 @@ Boss practice starts a fresh game directly in `boss`.
 
 ### Root puzzle
 
-The circles are centered at approximately (-3, 2) and (3, 2) in the arena's X/Z plane. Both must be occupied by living keepers within a radius of 0.85 world units. Charge rises toward two seconds while both are occupied and decays when they are not. This gives a small tolerance for repositioning without replacing the simultaneous-occupancy requirement.
+The circles are centered at approximately (-3, 2) and (3, 2) in the arena's X/Z plane. Solo Ember holds the first circle for two seconds. When Dew has joined, both circles must be occupied by living keepers within a radius of 0.85 world units. Charge decays when the current requirement is not met.
 
 ### Thornlings
 
@@ -137,11 +137,11 @@ Two thornlings begin with four HP each. They pursue a living keeper and deal con
 
 ### Guardian and restoration
 
-The guardian begins with 24 HP. Normal attacks only damage it while its vulnerability timer is active and it is low enough in its leap. The pair can open a four-second vulnerability window by using both support abilities close together: both two-second link timers must be active, and the keepers must be less than four world units apart.
+The guardian begins with 24 HP. Normal attacks only damage it while its vulnerability timer is active and it is low enough in its leap. Solo Ember opens a four-second window with the protection ability. In co-op, both support abilities must be used within two seconds while the keepers are less than four world units apart.
 
 A completed leap also opens at least 1.8 seconds of vulnerability. This creates an additional attack opportunity after avoiding a slam. At zero boss HP, live boss hazards and projectiles are cleared, and the restoration transition runs for about three simulation seconds before the victory screen.
 
-If both keepers reach zero HP during active play, the run ends and boss hazards are cleared. Replay creates fresh state rather than mutating the old fight back into place.
+If every active keeper reaches zero HP during play, the run ends and boss hazards are cleared. Replay creates fresh state rather than mutating the old fight back into place.
 
 ## Combat, flinch, and damage feedback
 
@@ -319,7 +319,7 @@ Keep input devices behind the shared `InputSource` contract. Do not put joystick
 
 ```text
 Pico controller 1 ─┐
-                  ├─ UDP / LAN → Node bridge → local WebSocket → browser input → game
+                  ├─ UDP / LAN → Node bridge → WebSocket → browser input → game
 Pico controller 2 ─┘
 Keyboard ────────────────────────────────────────────────────────┘
 ```
@@ -351,14 +351,14 @@ Axis values are clamped to [-1, 1]. Internal simulation players are zero-indexed
 | --- | --- |
 | UDP destination | Game computer's LAN address |
 | UDP port | 41234, listening on all IPv4 interfaces |
-| WebSocket address | `ws://127.0.0.1:8787` |
+| WebSocket address | `ws://127.0.0.1:8787` by default; `WS_HOST` may bind a trusted private address |
 | Remote-state timeout | 250 ms per player |
 | WebSocket reconnect delay | 1.5 seconds |
 | Suggested firmware send rate | 30–60 complete states/second |
 
-Override relay ports through `UDP_PORT` and `WS_PORT`. If changing the WebSocket port, also update the URL in `src/main.tsx`. The browser URL is not automatically read from those Node environment variables.
+Override relay ports through `UDP_PORT` and `WS_PORT`. The browser uses its page hostname and port 8787 for WebSocket input, so changing `WS_PORT` also requires updating `controllerUrl` in `src/input.ts`. When the browser runs on a Mac, bind Vite and the bridge WebSocket to the Linux machine's private address and open that address on the Mac. The Pico's UDP destination must separately be reachable from its Wi-Fi network. See the Mac setup in the README.
 
-Send complete state, including release and centered-stick packets. Rising action edges are buffered so a quick press between render frames can still be read. A stale player returns neutral input independently of the other player. Socket closure invalidates both stored remote states and clears pending remote actions.
+Send complete state, including release and centered-stick packets. Rising action edges are buffered so a quick press between render frames can still be read. A stale player returns neutral input independently of the other player. The player chooses **Add player 2** after connecting the bridge; a valid player-2 packet then joins Dew. Dew leaves after two seconds without packets or when the player chooses **Remove player 2**. Socket closure invalidates both stored remote states and clears pending remote actions.
 
 Keyboard remains active while remote input is connected. Axes from both sources add and clamp; opposite inputs can cancel. Actions combine with logical OR. Avoid accidentally steering the same keeper from two sources during a hardware demonstration.
 
@@ -416,7 +416,7 @@ There is no recorded two-human usability study, hardware FPS benchmark, Pico lat
 | Ground eruption hurts through block | Expected: leave the marked area or use invulnerability |
 | Ember is downed | Move living Dew nearby and use L when ready |
 | Dew is downed | No reciprocal heal exists; Ember must finish the encounter or restart |
-| Controller status stays offline | Start the bridge, check port/URL, and keep browser and bridge on the same computer |
+| Controller status stays offline | Start the bridge and confirm the browser can reach its page hostname on port 8787; for a Mac browser, bind `WS_HOST` to the Linux private address |
 | Remote movement never stops | Check firmware release packets and repeated non-neutral input; the timeout only applies after updates stop |
 | Controller works alone but not on campus Wi-Fi | Investigate client isolation, firewall rules, and UDP reachability; no successful real-network test is assumed |
 | Test relay times out | Check permission to bind ports and conflicts on 41235/8788 |

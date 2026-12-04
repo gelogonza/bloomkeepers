@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest';
 import {createGame,tick,idle,damagePerSecond} from '../src/game';
 import {segmentDistance,landingPoint} from '../src/boss';
-const setup=()=>{const g=createGame();g.phase='boss';return g};
+const setup=()=>{const g=createGame(2);g.phase='boss';return g};
 const run=(g:ReturnType<typeof createGame>,seconds:number,inputs=[idle(),idle()])=>{for(let i=0;i<seconds*60;i++)tick(g,inputs,1/60)};
 it('moves around the arena before winding up a jump',()=>{const g=setup(),start={...g.boss};run(g,1);expect(Math.hypot(g.boss.x-start.x,g.boss.z-start.z)).toBeGreaterThan(.5);run(g,1.1);expect(g.bossBrain.mode).toBe('windup');expect(g.hazards[0].kind).toBe('slam');expect(g.hazards[0].erupted).toBe(false)});
 it('leaps visibly, lands at the warned point, and can be avoided',()=>{const g=setup();run(g,2.1);const spot={...g.hazards[0]};Object.assign(g.players[0],{x:-6,z:-4});Object.assign(g.players[1],{x:6,z:-4});run(g,1.25);expect(g.bossBrain.height).toBeGreaterThan(2);run(g,.65);expect(g.bossBrain.height).toBe(0);expect(g.boss.x).toBeCloseTo(spot.x);expect(g.boss.z).toBeCloseTo(spot.z);expect(g.players.map(p=>p.hp)).toEqual([6,6]);expect(g.vulnerable).toBeGreaterThan(0)});
