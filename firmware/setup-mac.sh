@@ -9,9 +9,9 @@ UF2="$HERE/RPI_PICO2_W-20260824-v1.29.0.uf2"
 VENV="$HERE/.venv"
 GAME_URL="http://100.105.184.42:5173/?controller=mac"
 
-# Current assembled controller: blue=GP16, white+green share GP17/18 (shorted), stick click=GP19.
+# Current assembled controller: blue=GP16, white=GP17, green=GP18, stick click=GP19.
 # Stick is mounted turned 90 degrees: swap axes, then flip vertical so up = -1.
-ATTACK_PIN=16; DEFEND_PIN=17; ABILITY_PIN=19; STICK_CLICK_PIN=19
+ATTACK_PIN=16; DEFEND_PIN=17; ABILITY_PIN=18; STICK_CLICK_PIN=19
 
 say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31m!! %s\033[0m\n' "$*" >&2; exit 1; }
@@ -92,6 +92,7 @@ STICK_CLICK_PIN = $STICK_CLICK_PIN
 INVERT_X = False
 INVERT_Y = True
 SWAP_XY = True
+SIDEWAYS_CLICK = False
 DEBUG = True
 ''')
 PY
@@ -108,7 +109,7 @@ sleep 2; kill -0 $BRIDGE 2>/dev/null || { cat "$HERE/bridge.log"; die "Bridge fa
 echo "Bridge running (log: $HERE/bridge.log). Allow Node incoming connections if macOS asks."
 
 say "Open in your browser:  $GAME_URL"
-echo "Blue = attack/select, white or green = defend/back, stick press = ability."
+echo "Blue = attack/select, white = defend/back, green = ability."
 echo "Live Pico readings below (one line per second). Press buttons and watch attack/defend/ability flip to True."
 echo "Ctrl-] stops watching; Ctrl-C then stops the bridge."
 "$MP" resume repl || true

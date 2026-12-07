@@ -21,7 +21,7 @@
 
 
 
-.btn-dot{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid #000;box-shadow:inset -2px -3px 0 #0005}.btn-dot.blue{background:#2f7bff}.btn-dot.wg{background:linear-gradient(90deg,#f4f4f0 50%,#2fd36a 50%)}.btn-dot.press{background:#222;box-shadow:inset 0 0 0 4px #aaa}.btn-dot.stick{background:radial-gradient(circle,#ff2e88 0 38%,#222 40%)}
+.btn-dot{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid #000;box-shadow:inset -2px -3px 0 #0005}.btn-dot.blue{background:#2f7bff}.btn-dot.white{background:#f4f4f0}.btn-dot.green{background:#2fd36a}.btn-dot.stick{background:radial-gradient(circle,#ff2e88 0 38%,#222 40%)}
 .arcade-preview{align-self:center;max-width:520px;min-width:0}
 .arcade-preview .arcade-kicker{font:10px/1.6 var(--pixel);color:var(--cyan);text-transform:uppercase;margin:0}
 .arcade-preview h1{font:clamp(30px,3.6vw,56px)/1.05 var(--bold);color:var(--yellow);text-shadow:4px 4px 0 var(--pink),7px 7px 0 #000;margin:12px 0 16px;letter-spacing:0}

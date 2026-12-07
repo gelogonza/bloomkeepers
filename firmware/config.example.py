@@ -20,6 +20,9 @@ INVERT_Y = False
 # Set True if the stick is mounted turned 90 degrees (up/down moves x).
 # Swapping happens first; INVERT_X/INVERT_Y then apply to the on-screen axes.
 SWAP_XY = False
+# Workaround for a dead left/right axis: hold the stick click and push up for
+# right, down for left. Use a separate pin for ABILITY_PIN when this is on.
+SIDEWAYS_CLICK = False
 
 # Print readings and connection status over USB while testing.
 DEBUG = False

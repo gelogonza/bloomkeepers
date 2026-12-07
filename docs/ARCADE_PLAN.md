@@ -18,7 +18,7 @@ The four additional game descriptions are Angelo's direction. The current rounds
 
 ## Up/down-only games (added 2026-12-04)
 
-The demo controller's stick only reports up/down (left/right lead is not reading and there was no time to resolder before the deadline), so Seed Volley and Lantern Run were added. They use one axis plus blue/Attack; white-green/Defend exits like every short game. They read whichever axis is moving (`axisOf` in `src/arcade/OneAxisGames.tsx`), so they work with the stick mounted either way and with a fully working stick. Both draw on a 2D canvas. Difficulty values (spirit speed, thorn rate) need playtesting with the real controller.
+Seed Volley and Lantern Run were added while the demo controller's stick only reported up/down (left/right was fixed on 2026-12-07). They use one axis plus blue/Attack; white/Defend exits like every short game. They read whichever axis is moving (`axisOf` in `src/arcade/OneAxisGames.tsx`), so they work with the stick mounted either way and with a fully working stick. Both draw on a 2D canvas. Difficulty values (spirit speed, thorn rate) need playtesting with the real controller.
 
 The arcade menu is now a single vertical list (so stick down always moves down) beside a large preview panel with the game's controls by button colour and a chip saying whether it needs up/down only or the full stick. The old gradient cards and landing-page headline were removed.
 

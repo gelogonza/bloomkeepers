@@ -1,4 +1,4 @@
-// Games that need only one stick axis plus Attack (blue / F). Defend (white-green / G) exits.
+// Games that need only one stick axis plus Attack (blue / F). Defend (white / G) exits.
 // They read whichever axis is moving, so they work however the stick is mounted.
 import {useEffect,useRef,useState} from 'react';
 import {KeyboardInput,RemoteInput,combine,controllerUrl} from '../input';
@@ -91,8 +91,8 @@ function draw(ctx:CanvasRenderingContext2D,id:OneAxisId,s:AnyState,t:number){
 }
 
 const games:Record<OneAxisId,{name:string;intro:string;control:string;create:()=>AnyState;step:(s:never,i:Input,dt:number)=>void}>={
- volley:{name:'Seed Volley',intro:`Bat the seed past the grove spirit. Press blue just before the seed reaches you to smash it back faster. First to ${VOLLEY_TARGET} wins.`,control:'Stick up/down (W/S) move · Blue (F) smash · White/Green (G) exits',create:createVolley,step:stepVolley as never},
- lantern:{name:'Lantern Run',intro:`Steer the lantern through the night garden for ${LANTERN_TIME} seconds. Collect fireflies in a row for a bigger combo, and press blue to pulse away thorns ahead. Three thorn hits ends the run.`,control:'Stick up/down (W/S) steer · Blue (F) pulse · White/Green (G) exits',create:createLantern,step:stepLantern as never},
+ volley:{name:'Seed Volley',intro:`Bat the seed past the grove spirit. Press blue just before the seed reaches you to smash it back faster. First to ${VOLLEY_TARGET} wins.`,control:'Stick up/down (W/S) move · Blue (F) smash · White (G) exits',create:createVolley,step:stepVolley as never},
+ lantern:{name:'Lantern Run',intro:`Steer the lantern through the night garden for ${LANTERN_TIME} seconds. Collect fireflies in a row for a bigger combo, and press blue to pulse away thorns ahead. Three thorn hits ends the run.`,control:'Stick up/down (W/S) steer · Blue (F) pulse · White (G) exits',create:createLantern,step:stepLantern as never},
 };
 export const oneAxisInfo=games;
 
@@ -129,6 +129,6 @@ export function OneAxisGame({id,onExit}:{id:OneAxisId;onExit:()=>void}){
   <section className="mini-stage"><canvas ref={canvas} aria-label={`${game.name} playfield`}/></section>
   <div className="mini-hud"><span>{hud.left}</span><strong>{hud.mid}</strong><span>{hud.right}</span></div>
   <p className="mini-controls">{game.control}</p>
-  {s.phase!=='playing'&&<div className="mini-overlay"><span className="arcade-kicker">{s.phase==='ready'?'READY':ending[0]}</span><h2>{s.phase==='ready'?game.name:ending[1]}</h2><p>{s.phase==='ready'?game.intro:'Press blue to play again, or white/green to go back.'}</p><button className="primary" onClick={restart}>{s.phase==='ready'?'Start round':'Play again'} ↗</button><p className="overlay-hint"><span className="btn-dot blue"/> Blue / F to {s.phase==='ready'?'start':'retry'} · <span className="btn-dot wg"/> White-Green / G to exit</p></div>}
+  {s.phase!=='playing'&&<div className="mini-overlay"><span className="arcade-kicker">{s.phase==='ready'?'READY':ending[0]}</span><h2>{s.phase==='ready'?game.name:ending[1]}</h2><p>{s.phase==='ready'?game.intro:'Press blue to play again, or white to go back.'}</p><button className="primary" onClick={restart}>{s.phase==='ready'?'Start round':'Play again'} ↗</button><p className="overlay-hint"><span className="btn-dot blue"/> Blue / F to {s.phase==='ready'?'start':'retry'} · <span className="btn-dot white"/> White / G to exit</p></div>}
  </main>;
 }

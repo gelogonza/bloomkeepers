@@ -125,6 +125,20 @@ def vertical():
         return stick_x.read_u16(), center_x
     return stick_y.read_u16(), center_y
 
+
+# SIDEWAYS_CLICK: workaround for a dead left/right axis. While the stick is
+# clicked in, up moves right and down moves left. A working axis still wins.
+SIDEWAYS_CLICK = getattr(config, "SIDEWAYS_CLICK", False)
+
+
+def direction(clicked):
+    x = axis(*horizontal(), config.INVERT_X)
+    y = axis(*vertical(), config.INVERT_Y)
+    if SIDEWAYS_CLICK and clicked and x == 0 and y != 0:
+        return -y, 0.0
+    return x, y
+
+
 wlan = network.WLAN(network.STA_IF)
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 destination = (config.HOST_IP, PORT)
@@ -135,15 +149,16 @@ while True:
         connect(wlan)
 
     now = time.ticks_ms()
+    click = stick_click.pressed(now)
+    x, y = direction(click)
     packet = {
         "player": config.PLAYER,
-        "x": axis(*horizontal(), config.INVERT_X),
-        "y": axis(*vertical(), config.INVERT_Y),
+        "x": x,
+        "y": y,
         "attack": attack.pressed(now),
         "defend": defend.pressed(now),
         "ability": ability.pressed(now),
     }
-    click = stick_click.pressed(now)
     try:
         sock.sendto(ujson.dumps(packet).encode(), destination)
     except OSError as exc:

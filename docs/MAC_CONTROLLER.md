@@ -23,11 +23,15 @@ If that is empty, inspect Network settings for the active Wi-Fi adapter. Put tha
 
 If the assembled controls use different Pico GPIO pins from the default wiring map, set `STICK_X_PIN`, `STICK_Y_PIN`, `ATTACK_PIN`, `DEFEND_PIN`, and `ABILITY_PIN` in `config.py`. The analog stick pins must be among GP26–GP28; button pins must be distinct GP0–GP22. To discover button pins at the MicroPython prompt, hold one button at a time and run `from machine import Pin; print([n for n in range(23) if Pin(n, Pin.IN, Pin.PULL_UP).value() == 0])`. If one press reports two pins, inspect the wiring for a short to restore separate actions.
 
-On Angelo's current assembled controller, the blue button reports GP16, while the white and green buttons each report GP17 and GP18 together. The joystick click reports GP19. For a playable temporary mapping, set `ATTACK_PIN = 16`, `DEFEND_PIN = 17`, `ABILITY_PIN = 19`, and `STICK_CLICK_PIN = 19`. White and green will both defend until their signal wiring is separated. The joystick click is the ability action. These are GPIO numbers, not physical pin numbers.
+On Angelo's current assembled controller, blue is GP16 (attack), white is GP17 (defend), green is GP18 (ability), and the joystick click is GP19 (unused). Set `ATTACK_PIN = 16`, `DEFEND_PIN = 17`, `ABILITY_PIN = 18`, and `STICK_CLICK_PIN = 19`. These are GPIO numbers, not physical pin numbers.
 
-Tested 2026-12-04 on that controller: blue → attack, white/green → defend, stick click → ability all register. The stick is mounted turned 90°, so its up/down reads on GP26; `SWAP_XY = True` plus `INVERT_Y = True` gives correct up/down (up = −1). Left/right does not register: GP27 stays at its centre value (~33200) while the stick is pushed left/right, so either the case blocks that tilt, the VRy lead is not making contact, or the module's second axis is faulty. Once fixed, check left/right direction and set `INVERT_X` if reversed.
+The stick is mounted turned 90°, so up/down reads on GP26 and left/right on GP27; use `SWAP_XY = True` and `INVERT_Y = True`.
 
-Verified in the browser the same day through the Mac bridge (apartment Wi-Fi, no hotspot needed): `CONTROLLER CONNECTED`, up/down moves the arcade menu, blue enters a game, blue starts/retries a short game, white/green returns to the arcade, and holding white/green + stick click for 1.5 s leaves Bloomkeepers.
+Angelo confirmed on 2026-12-07 that all three buttons and both stick directions work in the game. Two earlier faults are fixed: white and green triggered together (GP17 and GP18 were shorted), and left/right stayed at its centre value (~33200) until hot glue was removed from the joystick's sensor. Keep glue off the sensors when remounting the stick. If left/right fails again, set `SIDEWAYS_CLICK = True`: holding the stick click then turns up into right and down into left.
+
+In the browser, up/down moves the arcade menu, blue enters a game and starts or retries a short game, white returns to the arcade, and holding white + green for 1.5 s leaves Bloomkeepers.
+
+If the page says `CONTROLLER CONNECTED` but nothing responds, check that the Mac has not switched from the hotspot to eduroam.
 
 `firmware/setup-mac.sh` (included in the Mac bundle) installs mpremote, flashes MicroPython if the board is in BOOTSEL mode, writes `config.py` with this mapping, copies the firmware, starts the bridge, and shows live readings.
 

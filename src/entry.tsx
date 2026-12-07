@@ -10,10 +10,10 @@ import '@fontsource/press-start-2p/400.css';
 import './arcade/arcade.css';
 
 type GameId=ArcadeGameId|OneAxisId|'bloomkeepers';
-type Control=[dot:'stick'|'blue'|'wg'|'press',label:string];
-const move:Control=['stick','Stick — move'],exit:Control=['wg','White / Green — back to arcade'];
+type Control=[dot:'stick'|'blue'|'white'|'green',label:string];
+const move:Control=['stick','Stick — move'],exit:Control=['white','White — back to arcade'];
 const games:{id:GameId;name:string;line:string;kind:string;fit:'axis'|'full';controls:Control[]}[]=[
- {id:'bloomkeepers',name:'Bloomkeepers',kind:'Main game · 3D adventure',fit:'full',line:'Restore the sleeping grove: untangle the roots, fight off the wilt, and face the guardian. Solo by default; a friend can join.',controls:[move,['blue','Blue — attack'],['wg','White / Green — block'],['press','Stick press — protect'],['wg','Hold White/Green + stick press — back to arcade']]},
+ {id:'bloomkeepers',name:'Bloomkeepers',kind:'Main game · 3D adventure',fit:'full',line:'Restore the sleeping grove: untangle the roots, fight off the wilt, and face the guardian. Solo by default; a friend can join.',controls:[move,['blue','Blue — attack'],['white','White — block'],['green','Green — protect'],['white','Hold White + Green — back to arcade']]},
  {id:'volley',name:'Seed Volley',kind:'Duel · first to 5',fit:'axis',line:'Bat the seed past the grove spirit. Time a blue press just before it reaches you to smash it back faster.',controls:[['stick','Stick up / down — move paddle'],['blue','Blue — smash'],exit]},
  {id:'lantern',name:'Lantern Run',kind:'Survival · 60 seconds',fit:'axis',line:'Steer a lantern through the night garden. Chain fireflies for a bigger combo and pulse away the thorns.',controls:[['stick','Stick up / down — steer'],['blue','Blue — pulse (clears thorns ahead)'],exit]},
  {id:'colorball',name:'Colorball',kind:'Score attack · 45 seconds',fit:'full',line:'Paint moving targets in the direction you face and keep your combo alive.',controls:[move,['blue','Blue — fire paint'],exit]},
