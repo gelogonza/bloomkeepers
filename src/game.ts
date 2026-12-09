@@ -20,10 +20,12 @@ function effect(g:Game,kind:Effect['kind'],p:Actor,i:number,target={x:p.x,z:p.z}
 function hitText(g:Game,a:Actor,text:string,color:string){g.combatText.push({id:g.nextEffect++,text,x:a.x,z:a.z,y:a===g.boss?3:1.8,age:0,color});}
 function applyDamage(g:Game,a:Actor,n:number,source:number){if(a.hp<=0)return;const amount=Math.min(n,a.hp);a.hp-=amount;a.flash=.25;a.flinch=a===g.boss?.14:.24;a.pendingHit=false;a.attackAnim=0;a.abilityAnim=0;a.vx*= -.2;a.vz*= -.2;hitText(g,a,`−${amount}`,source>=0?'#fff0ae':'#ff8b88');if(source>=0)g.damageHistory.push({time:g.time,amount,source});}
 function receiveHit(g:Game,p:Actor,i:number,n:number,blockable=true){if(blockable&&i===0&&p.defending&&p.hp>0){if(p.blockHit<=0){effect(g,'block',p,i,{x:p.x+Math.sin(p.facing),z:p.z+Math.cos(p.facing)},.35);hitText(g,p,'BLOCK','#ffdd98');}p.blockHit=.25;return;}if(p.invincible<=0&&p.hp>0){applyDamage(g,p,n,-1);p.invincible=1;}}
+// Every strike chips the guardian; opening its shell with an ability doubles the damage.
+export const bossDamage=(g:Game)=>g.vulnerable>0?2:1;
 export function damagePerSecond(g:Game,player:number){return g.damageHistory.filter(e=>e.source===player&&g.time-e.time<5).reduce((n,e)=>n+e.amount,0)/5;}
 export function tick(g:Game,inputs:Input[],dt:number){
  if(['title','won','lost'].includes(g.phase))return;
- dt=Math.min(Math.max(dt,0),.05);g.time+=dt;g.combatText.forEach(t=>t.age+=dt);g.combatText=g.combatText.filter(t=>t.age<1.1);g.damageHistory=g.damageHistory.filter(t=>g.time-t.time<5);g.effects.forEach(e=>{e.age+=dt;if(e.kind==='bolt'&&e.target&&e.age>=e.duration){if(e.target.hp>0&&(e.target!==g.boss||(g.vulnerable>0&&g.bossBrain.height<.6))){applyDamage(g,e.target,1,e.player);effect(g,'impact',e.target,e.player,e.target,.45);}delete e.target;}});g.effects=g.effects.filter(e=>e.age<e.duration);g.pulse=Math.max(0,g.pulse-dt);g.vulnerable=Math.max(0,g.vulnerable-dt);
+ dt=Math.min(Math.max(dt,0),.05);g.time+=dt;g.combatText.forEach(t=>t.age+=dt);g.combatText=g.combatText.filter(t=>t.age<1.1);g.damageHistory=g.damageHistory.filter(t=>g.time-t.time<5);g.effects.forEach(e=>{e.age+=dt;if(e.kind==='bolt'&&e.target&&e.age>=e.duration){if(e.target.hp>0&&(e.target!==g.boss||g.bossBrain.height<.6)){applyDamage(g,e.target,e.target===g.boss?bossDamage(g):1,e.player);effect(g,'impact',e.target,e.player,e.target,.45);}delete e.target;}});g.effects=g.effects.filter(e=>e.age<e.duration);g.pulse=Math.max(0,g.pulse-dt);g.vulnerable=Math.max(0,g.vulnerable-dt);
  if(g.phase==='restoring'){g.restoration=Math.min(1,g.restoration+dt/3);if(g.restoration===1)g.phase='won';return;}
  g.players.forEach((p,i)=>{const a=inputs[i]??idle();p.flinch=Math.max(0,p.flinch-dt);p.cooldown-=dt;p.invincible-=dt;p.flash=Math.max(0,p.flash-dt);p.abilityCooldown-=dt;p.abilityAnim=Math.max(0,p.abilityAnim-dt);p.attackAnim=Math.max(0,p.attackAnim-dt);g.link[i]=Math.max(0,g.link[i]-dt);p.blockHit=Math.max(0,p.blockHit-dt);p.defending=a.defend&&p.hp>0;if(p.hp<=0){p.vx=0;p.vz=0;p.pendingHit=false;return;}if(p.flinch>0){p.defending=false;p.vx*=Math.exp(-18*dt);p.vz*=Math.exp(-18*dt);move(p,p.vx*dt,p.vz*dt);return;}if(p.defending){p.pendingHit=false;p.attackAnim=0;}
  const len=Math.max(1,Math.hypot(a.x,a.y));const speed=a.defend?(i===0?1.3:6):3.5;
@@ -42,7 +44,7 @@ export function tick(g:Game,inputs:Input[],dt:number){
  p.pendingHit=false;const range=i===0?1.9:5.2;const targets=g.phase==='combat'?g.enemies.filter(e=>e.hp>0):g.phase==='boss'?[g.boss]:[];
  const target=targets.filter(e=>distance(p,e)<range).sort((a,b)=>distance(p,a)-distance(p,b))[0];
  const aim=target??{x:p.x+Math.sin(p.facing)*range,z:p.z+Math.cos(p.facing)*range};const shot=effect(g,i===0?'slash':'bolt',p,i,aim,i===0?.3:.35);if(i===1&&target)shot.target=target;
- if(i===0&&target&&(g.phase!=='boss'||(g.vulnerable>0&&g.bossBrain.height<.6))){applyDamage(g,target,1,i);effect(g,'impact',target,i,target,.45);}
+ if(i===0&&target&&(g.phase!=='boss'||g.bossBrain.height<.6)){applyDamage(g,target,g.phase==='boss'?bossDamage(g):1,i);effect(g,'impact',target,i,target,.45);}
  }
 
  });

@@ -7,6 +7,7 @@ Bloomkeepers is the main game. The arcade now launches four short, self-containe
 | Game | One-controller loop | Joystick | Required button action | End condition |
 | --- | --- | --- | --- | --- |
 | Bloomkeepers | Restore the grove through the root puzzle, combat, and guardian | Move Ember | Attack, block, protect | Guardian defeated or Ember falls |
+| Gridiron Grove | Top-down football: quarterback four drives against the Thornbacks, whose drives are simulated | Full stick | Hold blue to aim, release to throw; blue after the catch bursts; green kicks a field goal (in range) | Four drives played and the score is not tied (ties go to extra drives) |
 | Seed Volley | Paddle duel against the grove spirit, first to 5 | Up/down only | Smash (timed press before the seed arrives) | Either side reaches 5 |
 | Lantern Run | Steer a lantern for 60 s, chain fireflies, avoid thorns | Up/down only | Pulse clears thorns ahead (2.5 s cooldown) | Timer ends or three thorn hits |
 | Colorball | Hit moving targets with paint and maintain a combo | Move in an arena | Fire paint | Timer ends; show score and best combo |

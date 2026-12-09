@@ -76,7 +76,7 @@ The game starts with Ember alone. To bring in Dew, connect the controller bridge
 
 1. **Wake the roots:** hold Ember on the glowing circle for two seconds. With Dew present, occupy both circles together.
 2. **Clear the blight:** defeat the two thornlings. Both keepers return to full health before the boss.
-3. **Free the guardian:** solo Ember uses H to open a four-second attack window. With Dew present, stay close and activate both abilities within two seconds of each other. The guardian also briefly exposes itself after landing a leap.
+3. **Free the guardian:** every strike chips the guardian's health. Solo Ember uses H to open its shell for four seconds of double damage. With Dew present, stay close and activate both abilities within two seconds of each other. The guardian also briefly exposes itself after landing a leap, and cannot be hit while airborne.
 4. **Read the attacks:** move out of slam circles, sidestep or block thornfire, and leave marked rootquake patches before they erupt. Ground eruptions bypass ordinary blocking.
 5. **Restore the grove:** defeat the guardian, watch the restoration, and replay. In co-op, Dew can revive a nearby fallen Ember. The run ends when every active keeper falls.
 

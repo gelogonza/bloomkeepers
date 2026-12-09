@@ -37,4 +37,4 @@ export function updateBoss(g:Game,dt:number,hit:Hit,emit:Emit){
  else if(s.mode==='quake'&&s.clock>=2.1){s.mode='recover';s.clock=0;}
  else if(s.mode==='recover'&&s.clock>=1.25){s.mode='roam';s.clock=0;s.cycle++;}
 }
-export function bossCue(g:Game){const s=g.bossBrain;return s.mode==='windup'||s.mode==='leap'?'LEAP SLAM — leave the marked circle':s.mode==='cast'?'THORNFIRE — sidestep or block':s.mode==='quake'?'ROOTQUAKE — move off the marked ground':g.vulnerable>0?'SHELL OPEN — strike now':g.players.length===1?'Use H to open the shell':'Pair H + L nearby to break the shell';}
+export function bossCue(g:Game){const s=g.bossBrain;return s.mode==='windup'||s.mode==='leap'?'LEAP SLAM — leave the marked circle':s.mode==='cast'?'THORNFIRE — sidestep or block':s.mode==='quake'?'ROOTQUAKE — move off the marked ground':g.vulnerable>0?'SHELL OPEN — double damage':g.players.length===1?'Strike! Use H to open the shell for double damage':'Strike! Pair H + L nearby for double damage';}

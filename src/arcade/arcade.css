@@ -31,7 +31,7 @@
 .insert-coin{display:flex;align-items:center;gap:12px;margin-top:20px;border:4px solid #000;background:var(--yellow);color:#1a0b3d;font:12px var(--pixel);padding:14px 18px;border-radius:0;box-shadow:6px 6px 0 #000;animation:pulse 1.4s ease-in-out infinite}.insert-coin:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #000}
 @keyframes pulse{50%{background:#fff27a}}
 .arcade-home .arcade-footer{position:relative;inset:auto;z-index:1;margin-top:10px;display:flex;gap:32px;font:9px var(--pixel);color:#c6b4ff;letter-spacing:0}.arcade-footer .btn-dot{width:12px;height:12px;margin-right:6px}
-.mini-game .status-pill{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:0;background:#ff2e8826;color:#ffb3cf;font:10px/1.2 var(--pixel)}.overlay-hint{margin-top:16px;font-size:13px}.overlay-hint .btn-dot{width:12px;height:12px;margin-right:4px}
+.mini-game .status-pill{position:static;transform:none;display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:0;background:#ff2e8826;color:#ffb3cf;font:10px/1.2 var(--pixel)}.overlay-hint{margin-top:16px;font-size:13px}.overlay-hint .btn-dot{width:12px;height:12px;margin-right:4px}
 @media(max-width:1100px){.arcade-body{grid-template-columns:minmax(220px,280px) 1fr}.arcade-preview{display:none}}
 @media(max-width:700px){.arcade-body{grid-template-columns:1fr;align-items:start;overflow-y:auto}.arcade-grid{max-height:none}}
 @media(prefers-reduced-motion:reduce){.insert-coin,.status-pill::before,.arcade-card.is-focused .card-cursor{animation:none}}

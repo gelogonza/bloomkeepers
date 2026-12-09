@@ -5,11 +5,12 @@ import {ArcadeGame,type ArcadeGameId} from './arcade/ArcadeGame';
 import {OneAxisGame,type OneAxisId} from './arcade/OneAxisGames';
 import {KeyboardInput,RemoteInput,combine,controllerUrl} from './input';
 import {Cabinet3D} from './arcade/Cabinet3D';
+import {GridironGame} from './arcade/Gridiron';
 import '@fontsource/bungee/400.css';
 import '@fontsource/press-start-2p/400.css';
 import './arcade/arcade.css';
 
-type GameId=ArcadeGameId|OneAxisId|'bloomkeepers';
+type GameId=ArcadeGameId|OneAxisId|'bloomkeepers'|'gridiron';
 type Control=[dot:'stick'|'blue'|'white'|'green',label:string];
 const move:Control=['stick','Stick — move'],exit:Control=['white','White — back to arcade'];
 const games:{id:GameId;name:string;line:string;kind:string;fit:'axis'|'full';controls:Control[]}[]=[
@@ -20,6 +21,7 @@ const games:{id:GameId;name:string;line:string;kind:string;fit:'axis'|'full';con
  {id:'asteroid',name:'Asteroid Alley',kind:'Survival · 55 seconds',fit:'full',line:'Pilot the portfolio ship through incoming rocks and shoot a path.',controls:[move,['blue','Blue — shoot'],exit]},
  {id:'firefly',name:'Firefly Courier',kind:'Timed run · 60 seconds',fit:'full',line:'Gather up to three fireflies and carry them to the nest while the maze shifts.',controls:[move,['blue','Blue — gather / deliver'],exit]},
  {id:'wires',name:'Crossed Wires',kind:'Puzzle · no timer',fit:'full',line:'One stick, two characters. Park one on a switch to open the gate for the other.',controls:[move,['blue','Blue — switch character'],exit]},
+ {id:'gridiron',name:'Gridiron Grove',kind:'Football · 4 drives',fit:'full',line:'Quarterback the Keepers against the Thornbacks. Aim a pass, hit the open receiver, and break tackles to the end zone.',controls:[['stick','Stick — move / aim'],['blue','Hold blue — aim, release to throw'],['blue','Blue after the catch — burst'],['green','Green — field goal'],exit]},
 ];
 
 function Arcade(){
@@ -32,6 +34,7 @@ function Arcade(){
   raf=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(raf);keyboard.dispose();remote.dispose()}},[selected]);
  useEffect(()=>{if(!selected)document.querySelectorAll('.arcade-card')[focused]?.scrollIntoView({block:'nearest'});},[focused,selected]);
  if(selected==='bloomkeepers')return <BloomkeepersGame onExit={()=>setSelected(null)}/>;
+ if(selected==='gridiron')return <GridironGame onExit={()=>setSelected(null)}/>;
  if(selected==='volley'||selected==='lantern')return <OneAxisGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;
  if(selected)return <ArcadeGame key={selected} id={selected} onExit={()=>setSelected(null)}/>;
  const game=games[focused];

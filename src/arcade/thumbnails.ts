@@ -16,6 +16,15 @@ const scenes:Record<string,(c:Ctx,t:number)=>void>={
   const fx=50+tri(t*.4)*60;px(c,fx,86,12,10,'#e07a2e');px(c,fx+1,82,3,4,'#e07a2e');px(c,fx+8,82,3,4,'#e07a2e');px(c,fx-5,90,6,4,'#f6c18a');px(c,fx+3,88,2,2,'#1b0f3a');px(c,fx+7,88,2,2,'#1b0f3a');
   for(let i=0;i<4;i++){const b=Math.sin(t*3+i)*3;px(c,20+i*38,60+b,2,2,'#fff4a3');}
  },
+ gridiron(c,t){
+  for(let x=0;x<THUMB_W;x+=16)px(c,x,0,16,THUMB_H,(x/16)%2?'#2f8f3a':'#36a043');
+  for(let x=8;x<THUMB_W;x+=16)px(c,x,0,1,THUMB_H,'#ffffff88');px(c,136,0,24,THUMB_H,'#a3195b');
+  const k=tri(t*.45),qx=24,qy=60,rx=40+k*80,ry=30+Math.sin(t)*10;
+  px(c,72,0,1,THUMB_H,'#4fb4ff');px(c,104,0,1,THUMB_H,'#ffe14f');
+  for(let i=0;i<4;i++){const dx=rx+10-i*14+Math.sin(t*2+i)*3,dy=20+i*24;px(c,dx-3,dy-3,7,7,'#8a1550');px(c,dx-2,dy-2,5,5,'#ff4fa3');}
+  px(c,qx-3,qy-3,7,7,'#a8740a');px(c,qx-2,qy-2,5,5,'#fff3b0');px(c,rx-3,ry-3,7,7,'#a8740a');px(c,rx-2,ry-2,5,5,'#ffd23f');
+  const bx=qx+(rx-qx)*k,by=qy+(ry-qy)*k-Math.sin(k*Math.PI)*14;px(c,bx-2,by-1,5,3,'#7a3b12');px(c,bx,by,1,1,'#ffffff');
+ },
  volley(c,t){
   px(c,0,0,THUMB_W,THUMB_H,'#06281f');for(let y=4;y<THUMB_H;y+=10)px(c,79,y,2,5,'#1f7a5a');
   const you=Math.floor(t/3)%6,cpu=Math.floor(t/4.2)%6;for(let i=0;i<5;i++){px(c,48+i*6,8,4,4,i<you?'#ffd23f':'#1f5a46');px(c,84+i*6,8,4,4,i<cpu?'#ff4fa3':'#1f5a46');}
