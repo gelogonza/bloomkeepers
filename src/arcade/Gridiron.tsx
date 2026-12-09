@@ -2,8 +2,10 @@
 // Stick moves the quarterback. Hold blue to aim (stick moves the target), release to throw.
 // After a catch the stick runs and blue is a speed burst. Green kicks a field goal. White exits.
 import {useEffect,useRef,useState} from 'react';
-import {KeyboardInput,RemoteInput,combine,controllerUrl} from '../input';
+import {KeyboardInput,RemoteInput,combine,controllerUrl,readGamepad,stickSmoother} from '../input';
 import type {Input} from '../game';
+import {COUNTDOWN_MS,GameFrame,showDeck} from './GameFrame';
+import {play as sfx} from '../sfx';
 
 export const FIELD_W=30;           // sideline to sideline, yards (compressed for the screen)
 export const GOAL=100;             // opponent goal line; the end zone runs to 110
@@ -171,19 +173,23 @@ function drawField(c:CanvasRenderingContext2D,s:GridState,t:number){
 }
 
 export function GridironGame({onExit}:{onExit:()=>void}){
- const state=useRef<GridState>(createGrid());const canvas=useRef<HTMLCanvasElement>(null);const [,render]=useState(0);const [status,setStatus]=useState('connecting');
+ const state=useRef<GridState>(createGrid());const canvas=useRef<HTMLCanvasElement>(null);const [,render]=useState(0);const [status,setStatus]=useState('connecting');const [runId,setRunId]=useState(0);const startAt=useRef(0);
  const key='bloomkeepers-gridiron-best';
- const restart=()=>{const best=state.current.best;state.current=createGrid();state.current.best=best;state.current.phase='playing';render(v=>v+1);};
+ const restart=()=>{const best=state.current.best;state.current=createGrid();state.current.best=best;state.current.phase='playing';startAt.current=performance.now()+COUNTDOWN_MS;setRunId(r=>r+1);render(v=>v+1);};
  useEffect(()=>{
-  const keyboard=new KeyboardInput(),remote=new RemoteInput(controllerUrl());const buffer=document.createElement('canvas');buffer.width=VIEW_W*PX;buffer.height=FIELD_W*PX;
+  const keyboard=new KeyboardInput(),remote=new RemoteInput(controllerUrl()),smooth=stickSmoother();const buffer=document.createElement('canvas');buffer.width=VIEW_W*PX;buffer.height=FIELD_W*PX;
   try{state.current.best=Number(localStorage.getItem(key))||0;}catch{/* Storage may be disabled. */}
   let raf=0,last=0,lastAttack=false,lastDefend=false,lastPaint=0,lastPhase=state.current.phase,first=true;
   const loop=(now:number)=>{
-   const pad=remote.read(0,now),input=combine(keyboard.read(0),pad);
-   if(first){lastAttack=pad.attack;lastDefend=pad.defend;first=false;}
+   const pad=remote.read(0,now),input=smooth(combine(keyboard.read(0),pad),now);
+   if(first){const held=combine(pad,readGamepad(0));lastAttack=held.attack;lastDefend=held.defend;first=false;}showDeck(input);
    if(input.defend&&!lastDefend){onExit();return;}lastDefend=input.defend;
    if(state.current.phase!=='playing'&&input.attack&&!lastAttack)restart();lastAttack=input.attack;
-   stepGrid(state.current,input,(now-(last||now))/1000);last=now;
+   if(now>=startAt.current){const g=state.current,before={play:g.play,score:g.score[0]+g.score[1],mine:g.score[0],burst:g.burst};stepGrid(g,input,(now-(last||now))/1000);
+    // Sounds: snap, throw, catch, burst, whistle/tackle, and a jingle on any score.
+    if(g.score[0]+g.score[1]>before.score)sfx(g.score[0]>before.mine?'touchdown':'lostPoint');
+    else if(g.play!==before.play){if(g.play==='live')sfx('snap');else if(g.play==='air')sfx('throw');else if(g.play==='run'&&before.play==='air')sfx('catch');else if(g.play==='dead')sfx(before.play==='air'?'whistle':'tackle');}
+    if(g.burst>before.burst+.01)sfx('smash');}last=now;
    const s=state.current;if(s.phase!==lastPhase){lastPhase=s.phase;s.best=Math.max(s.best,s.score[0]);if(s.phase==='over'||s.phase==='won'){try{localStorage.setItem(key,String(s.best));}catch{/* ignore */}}render(v=>v+1);}
    const b=buffer.getContext('2d'),cv=canvas.current;
    if(b&&cv){drawField(b,s,now/1000);const dpr=window.devicePixelRatio||1,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
@@ -198,11 +204,12 @@ export function GridironGame({onExit}:{onExit:()=>void}){
  const s=state.current;
  const downText=`${ordinal(Math.min(4,s.down))} & ${s.first>=GOAL?'GOAL':Math.max(1,Math.round(s.first-s.los))} · BALL ON ${ballOn(s.los)}`;
  const ending=s.phase==='won'?['FINAL · YOU WIN',`Keepers ${s.score[0]} – ${s.score[1]} Thornbacks`]:['FINAL',`Keepers ${s.score[0]} – ${s.score[1]} Thornbacks`];
- return <main className="mini-game mini-gridiron" data-game="gridiron" data-phase={s.phase} data-play={s.play} data-score={`${s.score[0]}-${s.score[1]}`}>
-  <header className="mini-header"><button className="quiet" onClick={onExit}>← Arcade</button><div><small>FULL STICK + BLUE · GREEN KICKS</small><h1>Gridiron Grove</h1></div><span className={`status-pill ${status==='connected'?'on':''}`}>{status==='connected'?'CONTROLLER CONNECTED':'CONTROLLER '+status.toUpperCase()}</span></header>
-  <section className="mini-stage"><canvas ref={canvas} aria-label="Gridiron Grove field"/></section>
-  <div className="mini-hud"><span>{downText}</span><strong>KEEPERS {s.score[0]} · {s.score[1]} THORNBACKS</strong><span>{s.drive>DRIVES?'OVERTIME':`DRIVE ${s.drive} / ${DRIVES}`} · BEST {s.best}</span></div>
-  <p className="mini-controls">Stick (WASD) move · Hold blue (F) to aim, release to throw · Blue after the catch = burst · Green (H) field goal · White (G) exits</p>
-  {s.phase!=='playing'&&<div className="mini-overlay"><span className="arcade-kicker">{s.phase==='ready'?'KICKOFF':ending[0]}</span><h2>{s.phase==='ready'?'Gridiron Grove':ending[1]}</h2><p>{s.phase==='ready'?`You have ${DRIVES} drives to outscore the Thornbacks. Press blue to snap. Hold blue to aim, then release to throw to an open receiver. After the catch, run for it. Get 10 yards in four downs to keep the drive alive. In range, press green for a field goal.`:'Press blue to play again, or white to go back.'}</p><button className="primary" onClick={restart}>{s.phase==='ready'?'Kick off':'Play again'} ↗</button><p className="overlay-hint"><span className="btn-dot blue"/> Blue / F to {s.phase==='ready'?'start':'retry'} · <span className="btn-dot white"/> White / G to exit</p></div>}
- </main>;
+ const ready=s.phase==='ready';
+ return <GameFrame id="gridiron" title="Gridiron Grove" kicker="FOOTBALL · 4 DRIVES" status={status} runId={runId} onExit={onExit}
+  controls="STICK (WASD) MOVE · HOLD BLUE (F) AIM, RELEASE TO THROW · BLUE AFTER CATCH = BURST · GREEN (H) FIELD GOAL · WHITE (G) EXIT"
+  data={{phase:s.phase,play:s.play,score:`${s.score[0]}-${s.score[1]}`}} shake={s.score[0]+s.score[1]} scoreKey={`${s.score[0]}-${s.score[1]}`}
+  hud={{left:downText,mid:<>KEEPERS {s.score[0]} <span className="hud-dim">–</span> {s.score[1]} THORN</>,right:`${s.drive>DRIVES?'OVERTIME':`DRIVE ${s.drive}/${DRIVES}`} · HI ${s.best}`}}
+  card={s.phase==='playing'?null:{ready,banner:ready?undefined:{text:s.phase==='won'?'YOU WIN!':'YOU LOST',win:s.phase==='won'},kicker:ready?'KICKOFF':ending[0],title:ready?'Gridiron Grove':ending[1],body:ready?`You have ${DRIVES} drives to outscore the Thornbacks. Press blue to snap. Hold blue to aim, then release to throw to an open receiver. After the catch, run for it. Get 10 yards in four downs to keep the drive alive. In range, press green for a field goal.`:'Press blue to play again, or white to go back.',action:ready?'Kick off':'Play again',onAction:restart}}>
+  <canvas ref={canvas} className="pixel-canvas" aria-label="Gridiron Grove field"/>
+ </GameFrame>;
 }

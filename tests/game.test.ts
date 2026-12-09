@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {createGame,joinDew,leaveDew,tick,idle,pads,move} from '../src/game';
+import {createGame,joinDew,leaveDew,tick,idle,pads,move,RESTORE_SECONDS} from '../src/game';
 import {parsePacket,combine,RemoteInput,KeyboardInput} from '../src/input';
 const run=(g:ReturnType<typeof createGame>,seconds:number,inputs=[idle(),idle()])=>{for(let i=0;i<seconds*60;i++)tick(g,inputs,1/60)};
 describe('solo default and optional join',()=>{
@@ -13,7 +13,7 @@ describe('co-op adventure',()=>{
  it('respects rocks and arena boundaries',()=>{const g=createGame(2);const p=g.players[0];p.x=-6;p.z=-1;move(p,1,0);expect(p.x).toBe(-6);move(p,-100,100);expect(p.x).toBe(-6.5);expect(p.z).toBe(5.5)});
  it('opens shell only with nearby paired abilities',()=>{const g=createGame(2);g.phase='boss';run(g,.1,[{...idle(),ability:true},idle()]);expect(g.vulnerable).toBe(0);run(g,.1,[idle(),{...idle(),ability:true}]);expect(g.vulnerable).toBeGreaterThan(3)});
  it('revives a downed nearby keeper',()=>{const g=createGame(2);g.phase='boss';g.players[0].hp=0;run(g,.1,[idle(),{...idle(),ability:true}]);expect(g.players[0].hp).toBe(2)});
- it('supports combat to boss to restoration and replay state',()=>{const g=createGame(2);g.phase='combat';g.enemies.forEach(e=>e.hp=0);run(g,.1);expect(g.phase).toBe('boss');g.players[0].x=0;g.players[0].z=-2;g.boss.hp=1;g.vulnerable=4;run(g,.4,[{...idle(),attack:true},idle()]);expect(g.phase).toBe('restoring');run(g,3.1);expect(g.phase).toBe('won');expect(g.restoration).toBe(1);expect(createGame(2).boss.hp).toBe(24)});
+ it('supports combat to boss to restoration and replay state',()=>{const g=createGame(2);g.phase='combat';g.enemies.forEach(e=>e.hp=0);run(g,.1);expect(g.phase).toBe('boss');g.players[0].x=0;g.players[0].z=-2;g.boss.hp=1;g.vulnerable=4;run(g,.4,[{...idle(),attack:true},idle()]);expect(g.phase).toBe('restoring');run(g,RESTORE_SECONDS+.1);expect(g.phase).toBe('won');expect(g.restoration).toBe(1);expect(createGame(2).boss.hp).toBe(24)});
  it('ends when both keepers fall',()=>{const g=createGame(2);g.phase='boss';g.players.forEach(p=>p.hp=0);run(g,.1);expect(g.phase).toBe('lost')});
  it('guardian cannot be struck mid-leap',()=>{const g=createGame(2);g.phase='boss';g.players[0].x=0;g.players[0].z=-2;g.bossBrain.mode='leap';g.bossBrain.height=3;g.bossBrain.clock=.4;g.bossBrain.sx=g.bossBrain.tx=0;g.bossBrain.sz=g.bossBrain.tz=-3.4;const tick2=()=>{g.bossBrain.mode='leap';g.bossBrain.clock=.4;g.bossBrain.height=3};for(let i=0;i<30;i++){tick2();tick(g,[{...idle(),attack:true},idle()],1/60)}expect(g.boss.hp).toBe(24)});
 });

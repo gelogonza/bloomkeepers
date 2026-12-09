@@ -45,6 +45,10 @@ It prints the URL, e.g. `http://100.105.184.42:5173/?controller=mac`. It keeps r
 
 Keyboard play works without the Pico or bridge; drop `?controller=mac` from the URL.
 
+Any USB or Bluetooth gamepad also works without the bridge: stick or d-pad moves, A / Cross is blue, B / Circle is white, X / Square or Y / Triangle is green.
+
+Sound effects are synthesised in the browser. Browsers keep audio silent until the first click or key press on the page, so press any key once if you are playing only with the Pico. **M** mutes; the menu footer has a sound toggle.
+
 **Away from home (e.g. at school):** this works as long as the PC is on, awake, and on Tailscale, and the Mac is on Tailscale. SSH in with `ssh gelo@100.105.184.42` and run `npm run remote` as above. The catch is the Pico: it must share a Wi-Fi network with the Mac, and it cannot join eduroam. Use an iPhone hotspot with **Maximize Compatibility** on, join both the Mac and the Pico to it, then rerun `~/bloomkeepers-controller/setup-mac.sh` so the Pico gets the hotspot's name/password and the Mac's new `HOST_IP` (the script asks for both). Run it again at home to switch back. If the PC sleeps or reboots, Tailscale or the server will be down: SSH in and `npm run remote` again.
 
 The Mac-side setup (first time, or after changing Wi-Fi) is in [docs/MAC_CONTROLLER.md](docs/MAC_CONTROLLER.md).

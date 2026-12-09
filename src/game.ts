@@ -4,6 +4,8 @@ export type Input = {x:number;y:number;attack:boolean;defend:boolean;ability:boo
 export const idle = ():Input => ({x:0,y:0,attack:false,defend:false,ability:false});
 export type Actor = {x:number;z:number;hp:number;cooldown:number;invincible:number;abilityCooldown:number;flash:number;vx:number;vz:number;facing:number;attackAnim:number;abilityAnim:number;pendingHit:boolean;defending:boolean;blockHit:number;flinch:number};
 export type Phase = 'title'|'puzzle'|'combat'|'boss'|'restoring'|'won'|'lost';
+/** Length of the guardian's death sequence and the grove's regrowth after the final hit. */
+export const RESTORE_SECONDS=4.5;
 export const pads = [{x:-3,z:2},{x:3,z:2}];
 export const rocks = [{x:-5,z:-1,r:.8},{x:5,z:0,r:.8},{x:0,z:4.8,r:.7}];
 export const distance=(a:{x:number;z:number},b:{x:number;z:number})=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -26,7 +28,7 @@ export function damagePerSecond(g:Game,player:number){return g.damageHistory.fil
 export function tick(g:Game,inputs:Input[],dt:number){
  if(['title','won','lost'].includes(g.phase))return;
  dt=Math.min(Math.max(dt,0),.05);g.time+=dt;g.combatText.forEach(t=>t.age+=dt);g.combatText=g.combatText.filter(t=>t.age<1.1);g.damageHistory=g.damageHistory.filter(t=>g.time-t.time<5);g.effects.forEach(e=>{e.age+=dt;if(e.kind==='bolt'&&e.target&&e.age>=e.duration){if(e.target.hp>0&&(e.target!==g.boss||g.bossBrain.height<.6)){applyDamage(g,e.target,e.target===g.boss?bossDamage(g):1,e.player);effect(g,'impact',e.target,e.player,e.target,.45);}delete e.target;}});g.effects=g.effects.filter(e=>e.age<e.duration);g.pulse=Math.max(0,g.pulse-dt);g.vulnerable=Math.max(0,g.vulnerable-dt);
- if(g.phase==='restoring'){g.restoration=Math.min(1,g.restoration+dt/3);if(g.restoration===1)g.phase='won';return;}
+ if(g.phase==='restoring'){g.restoration=Math.min(1,g.restoration+dt/RESTORE_SECONDS);if(g.restoration===1)g.phase='won';return;}
  g.players.forEach((p,i)=>{const a=inputs[i]??idle();p.flinch=Math.max(0,p.flinch-dt);p.cooldown-=dt;p.invincible-=dt;p.flash=Math.max(0,p.flash-dt);p.abilityCooldown-=dt;p.abilityAnim=Math.max(0,p.abilityAnim-dt);p.attackAnim=Math.max(0,p.attackAnim-dt);g.link[i]=Math.max(0,g.link[i]-dt);p.blockHit=Math.max(0,p.blockHit-dt);p.defending=a.defend&&p.hp>0;if(p.hp<=0){p.vx=0;p.vz=0;p.pendingHit=false;return;}if(p.flinch>0){p.defending=false;p.vx*=Math.exp(-18*dt);p.vz*=Math.exp(-18*dt);move(p,p.vx*dt,p.vz*dt);return;}if(p.defending){p.pendingHit=false;p.attackAnim=0;}
  const len=Math.max(1,Math.hypot(a.x,a.y));const speed=a.defend?(i===0?1.3:6):3.5;
  const direction=screenToWorld(a.x/len,a.y/len,g.cameraYaw);const drag=1-Math.exp(-18*dt);

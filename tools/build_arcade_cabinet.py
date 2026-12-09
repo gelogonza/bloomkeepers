@@ -125,6 +125,10 @@ front_strip('Marquee hood', (.06, 1.84), (.10, 1.86), BLACK)
 front_strip('Kick plate', (.08, .0), (.08, .14), BLACK)
 front_strip('Lower front', (.08, .14), (.08, .86), PURPLE)
 front_strip('Panel underside', (.08, .86), (-.03, .90), BLACK)
+# Front face below the control panel slab: without it the hollow cabinet showed the background through.
+front_strip('Panel front', (-.03, .90), (-.02, 1.00), BLACK)
+# Dark inner back wall facing forward, so any gap reads as shadow instead of see-through.
+quad('Inner back', (-W, .79, 0), (W, .79, 0), (W, .79, 1.86), (-W, .79, 1.86), BLACK, uv=False)
 
 # Back-lit marquee: a glowing panel the browser re-textures with the game's name.
 front_strip('Marquee frame', (.10, 1.60), (.06, 1.84), BLACK)

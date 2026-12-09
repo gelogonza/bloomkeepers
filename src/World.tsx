@@ -1,7 +1,7 @@
 import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {useRef,Suspense} from 'react';
 import {CombatNumbers} from './CombatNumbers';
-import {BossEffects} from './BossEffects';
+import {BossEffects,GuardianDeath} from './BossEffects';
 import {CameraRig} from './CameraRig';
 import {ActionEffects,ProceduralLight} from './Effects';
 import {Keeper,Guardian} from './Characters';
@@ -9,7 +9,7 @@ import {BakedGrove,Meadow,Pond,Motes} from './Environment';
 import {Group,ACESFilmicToneMapping,PCFSoftShadowMap} from 'three';
 import {pads,type Game,type Actor} from './game';
 function Stone({position,scale=1,color='#637676'}:{position:[number,number,number];scale?:number;color?:string}){return <mesh position={position} scale={scale} castShadow receiveShadow><dodecahedronGeometry args={[1,0]}/><meshStandardMaterial color={color} roughness={1}/></mesh>}
-function Scene({game,step}:{game:Game;step:(dt:number)=>void}){const root=useRef<Group>(null);useFrame((_,dt)=>{step(dt);});const alive=game.restoration>.45;return <><CameraRig game={game}/><ActionEffects game={game}/><BossEffects game={game}/><CombatNumbers entries={game.combatText}/><ProceduralLight game={game}/>
+function Scene({game,step}:{game:Game;step:(dt:number)=>void}){const root=useRef<Group>(null);useFrame((_,dt)=>{step(dt);});const alive=game.restoration>.45;return <><CameraRig game={game}/><ActionEffects game={game}/><BossEffects game={game}/><GuardianDeath game={game}/><CombatNumbers entries={game.combatText}/><ProceduralLight game={game}/>
  <color attach="background" args={['#121d2b']}/><fog attach="fog" args={['#121d2b',14,45]}/><hemisphereLight args={['#748bb9','#261c39',.6]}/><ambientLight intensity={.07}/><directionalLight castShadow position={[-6,9,5]} intensity={2.0} color="#c4d7ff" shadow-mapSize={[2048,2048]} shadow-camera-left={-15} shadow-camera-right={15} shadow-camera-top={15} shadow-camera-bottom={-15} shadow-normalBias={.04} shadow-bias={-.0001} shadow-radius={4}/>
  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.6,0]}><planeGeometry args={[200,200]}/><meshStandardMaterial color="#142b2c"/></mesh>
  <group ref={root}>
