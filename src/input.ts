@@ -14,9 +14,11 @@ export function parsePacket(data:unknown):{player:number;input:Input}|null{
  return {player:(p.player as number)-1,input:{x:Math.max(-1,Math.min(1,p.x)),y:Math.max(-1,Math.min(1,p.y)),attack:p.attack as boolean,defend:p.defend as boolean,ability:p.ability as boolean}};
 }
 export class RemoteInput implements InputSource {
- states=[{input:idle(),at:-Infinity},{input:idle(),at:-Infinity}];pending=[idle(),idle()];socket?:WebSocket;timer?:ReturnType<typeof setTimeout>;closed=false;status='offline';
+ states=[{input:idle(),at:-Infinity},{input:idle(),at:-Infinity}];pending=[idle(),idle()];socket?:WebSocket;timer?:ReturnType<typeof setTimeout>;closed=false;link='offline';
+ /** 'connected' only while Pico packets are arriving; 'no input' means the bridge is up but nothing reaches it. */
+ get status(){const now=performance.now();return this.link!=='connected'?this.link:this.states.some(s=>now-s.at<1000)?'connected':'no input';}
  constructor(private url:string){this.connect();}
- connect(){if(this.closed)return;this.status='connecting';this.socket=new WebSocket(this.url);this.socket.onopen=()=>{this.status='connected'};this.socket.onmessage=e=>{try{const p=parsePacket(JSON.parse(e.data));if(p){const old=this.states[p.player].input;for(const key of ['attack','defend','ability'] as const)if(p.input[key]&&!old[key])this.pending[p.player][key]=true;this.states[p.player]={input:p.input,at:performance.now()};}}catch{/* Ignore malformed datagrams. */}};this.socket.onclose=()=>{this.status='offline';this.states.forEach(s=>s.at=-Infinity);this.pending=[idle(),idle()];if(!this.closed)this.timer=setTimeout(()=>this.connect(),1500);};this.socket.onerror=()=>this.socket?.close();}
+ connect(){if(this.closed)return;this.link='connecting';this.socket=new WebSocket(this.url);this.socket.onopen=()=>{this.link='connected'};this.socket.onmessage=e=>{try{const p=parsePacket(JSON.parse(e.data));if(p){const old=this.states[p.player].input;for(const key of ['attack','defend','ability'] as const)if(p.input[key]&&!old[key])this.pending[p.player][key]=true;this.states[p.player]={input:p.input,at:performance.now()};}}catch{/* Ignore malformed datagrams. */}};this.socket.onclose=()=>{this.link='offline';this.states.forEach(s=>s.at=-Infinity);this.pending=[idle(),idle()];if(!this.closed)this.timer=setTimeout(()=>this.connect(),1500);};this.socket.onerror=()=>this.socket?.close();}
  read(player:number,now:number){const s=this.states[player];const queued=this.pending[player];this.pending[player]=idle();return now-s.at<250?combine(s.input,queued):idle();}
  recentlySeen(player:number,now:number){return now-this.states[player].at<2000;}
  dispose(){this.closed=true;clearTimeout(this.timer);this.socket?.close();}

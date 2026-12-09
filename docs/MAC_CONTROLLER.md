@@ -31,7 +31,7 @@ Angelo confirmed on 2026-12-07 that all three buttons and both stick directions 
 
 In the browser, up/down moves the arcade menu, blue enters a game and starts or retries a short game, white returns to the arcade, and holding white + green for 1.5 s leaves Bloomkeepers.
 
-If the page says `CONTROLLER CONNECTED` but nothing responds, check that the Mac has not switched from the hotspot to eduroam.
+If the page says `CONTROLLER NO INPUT`, the bridge is running but no Pico packets are arriving. Usually the Mac has left the hotspot (often after sleeping) and joined eduroam, or its address on the hotspot changed and the Pico's `HOST_IP` is stale.
 
 `firmware/setup-mac.sh` (included in the Mac bundle) installs mpremote, flashes MicroPython if the board is in BOOTSEL mode, writes `config.py` with this mapping, copies the firmware, starts the bridge, and shows live readings.
 
@@ -54,7 +54,7 @@ If the Pico is in BOOTSEL mode, Finder may show a drive called `RP2350` (or `RPI
 
 ## 3. Open the arcade in Mac bridge mode
 
-Open **`http://100.105.184.42:5173/?controller=mac`** in the Mac browser. The `controller=mac` switch tells the browser to connect to `ws://127.0.0.1:8787` on the Mac rather than to the Linux bridge. The arcade header should show `CONTROLLER CONNECTED` once the Mac bridge is running. That text confirms the browser-to-bridge connection, not Pico packets yet.
+Open **`http://100.105.184.42:5173/?controller=mac`** in the Mac browser. The `controller=mac` switch tells the browser to connect to `ws://127.0.0.1:8787` on the Mac rather than to the Linux bridge. The arcade header shows `CONTROLLER NO INPUT` once the Mac bridge is reached, and `CONTROLLER CONNECTED` only while Pico packets are arriving.
 
 Move the joystick. On the arcade menu, up/down changes the highlighted game. Press Attack to enter. In a short game, Attack starts or retries and Defend returns to the arcade. In Bloomkeepers, Attack starts; hold Defend + Ability for 1.5 seconds to return. Dew stays absent with the one-controller setup.
 
@@ -63,7 +63,7 @@ Move the joystick. On the arcade menu, up/down changes the highlighted game. Pre
 1. Check the Pico USB serial output with `DEBUG = True`: it should show its Wi-Fi address and changing `x`/`y` values. If it never connects, check SSID, password, and 2.4 GHz support.
 2. Check `HOST_IP` against the Mac's current Wi-Fi address. The Mac and Pico need a route that permits UDP port 41234.
 3. Check that `npm start` is still running on the Mac and that macOS firewall allowed Node's incoming UDP.
-4. Check the arcade header. `CONTROLLER OFFLINE` means the browser cannot reach the Mac bridge; `CONTROLLER CONNECTED` with no movement means the Pico's UDP packets have not reached the bridge or are invalid.
+4. Check the arcade header. `CONTROLLER OFFLINE` means the browser cannot reach the Mac bridge; `CONTROLLER NO INPUT` means the bridge is reached but the Pico's UDP packets have not arrived in the last second or are invalid. `CONTROLLER CONNECTED` means packets are arriving.
 5. If movement is reversed, change `INVERT_X` or `INVERT_Y` in the Pico config and restart the Pico.
 
 This software path was tested with a local bridge and browser, but the physical Pico, Mac Wi-Fi route, and actual assembled controller have not been tested here.

@@ -41,7 +41,7 @@ It prints the URL, e.g. `http://100.105.184.42:5173/?controller=mac`. It keeps r
 
 1. Plug in the Pico (it starts sending on its own).
 2. In a terminal, start the bridge and leave it open: `cd ~/bloomkeepers-controller/bridge && node server.mjs`
-3. Open the URL from step 1. The header should say `CONTROLLER CONNECTED`.
+3. Open the URL from step 1. The header says `CONTROLLER NO INPUT` once the bridge is reached, and `CONTROLLER CONNECTED` once the Pico's input arrives.
 
 Keyboard play works without the Pico or bridge; drop `?controller=mac` from the URL.
 
