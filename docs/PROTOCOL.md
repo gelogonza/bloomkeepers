@@ -1,6 +1,6 @@
 # Bloomkeepers Arcade controller protocol: final spec
 
-Final version, as run at Gallery Night on December 9, 2026. Everything here is taken from `firmware/main.py`, `bridge/server.mjs` and `src/input.ts` at the commit this file was added in.
+Final version for Gallery Night, December 9, 2026. Everything here is taken from `firmware/main.py`, `bridge/server.mjs`, `src/input.ts` and the game source in this repository, at the build shown in the Gallery Night photos (commit `12119d9`). Controller pin settings come from `docs/MAC_CONTROLLER.md` and `firmware/setup-mac.sh`.
 
 ## 1. What the protocol carries
 
@@ -92,10 +92,10 @@ The browser validates every frame again (`parsePacket`) and stores the latest st
 | Input | Arcade menu | Short games | Bloomkeepers |
 | --- | --- | --- | --- |
 | Stick up/down | Highlight a game | Move (per game) | Move |
-| Stick left/right | — | Move (full-stick games) | Move |
+| Stick left/right | Also highlights a game (whichever axis is pushed further counts) | Move (full-stick games) | Move |
 | Blue (`attack`) | Enter the game | Start, retry, game action | Staff strike |
 | White (`defend`) | — | Back to the arcade | Block |
-| Green (`ability`) | — | Game action (e.g. field goal in Gridiron Grove) | Protection |
+| Green (`ability`) | — | Field goal in Gridiron Grove; not used by the other short games | Protection |
 | Hold white + green 1.5 s | — | — | Back to the arcade |
 
 Keyboard equivalents: W/A/S/D move, F = blue, G = white, H = green. Player 2: arrows, J/K/L.
