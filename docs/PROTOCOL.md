@@ -1,29 +1,35 @@
 # Bloomkeepers Arcade controller protocol: final spec
 
-Final version for Gallery Night, December 9, 2026. Everything here is taken from `firmware/main.py`, `bridge/server.mjs`, `src/input.ts` and the game source in this repository, at the build shown in the Gallery Night photos (commit `12119d9`). Controller pin settings come from `docs/MAC_CONTROLLER.md` and `firmware/setup-mac.sh`.
+Final version for Gallery Night, December 9, 2026. Everything here is taken from the code in this repository: `firmware/main.py` and `firmware/usb-bridge.py` (the versions on the Mac controller bundle, last edited December 9), `bridge/server.mjs`, `src/input.ts` and the game source at the build shown in the Gallery Night photos (commit `12119d9`). Controller settings come from the Pico `config.py` used at the event (not committed, it holds Wi-Fi credentials), `docs/MAC_CONTROLLER.md` and `firmware/setup-mac.sh`.
 
 ## 1. What the protocol carries
 
 The controller only sends **input state**: where the stick is and which buttons are down. Every game runs and renders in the browser. The controller never receives game state, and nothing travels back to it.
 
 ```text
-Pico 2 W controller ──UDP (Wi-Fi)──▶ bridge (Node) ──WebSocket (localhost)──▶ browser arcade
-      sense                              validate + relay                         respond
-                                                                                     ▲
-Linux PC ──HTTP over Tailscale (Vite, port 5173)── serves the page ──────────────────┘
+Wi-Fi:  Pico 2 W ──UDP over Wi-Fi──────────────────────┐
+                                                       ▼
+USB:    Pico 2 W ──serial "PKT {json}"──▶ usb-bridge.py ──UDP──▶ bridge (Node, Mac)
+                                                                    │ WebSocket
+                                                                    ▼ 127.0.0.1:8787
+Arch Linux PC ──HTTP over Tailscale (Vite, :5173)──────────▶ browser arcade (Mac)
 ```
+
+Both input paths carry the same JSON message and end at the same bridge port, so the bridge and browser can't tell which one a reading came over.
 
 | Hop | Transport | Address | Direction |
 | --- | --- | --- | --- |
-| Controller → bridge | UDP datagram, UTF-8 JSON | `HOST_IP:41234`, set in the Pico's `config.py` | one way |
+| Controller → bridge (Wi-Fi) | UDP datagram, UTF-8 JSON | `HOST_IP:41234`, set in the Pico's `config.py` | one way |
+| Controller → Mac (USB) | USB serial, 115200 baud, one line per reading: `PKT ` + JSON | `/dev/cu.usbmodem*` on the Mac | one way |
+| USB script → bridge | UDP datagram, the JSON after `PKT ` | `127.0.0.1:41234` | one way |
 | Bridge → browser | WebSocket text frame, UTF-8 JSON | `ws://127.0.0.1:8787` | one way, fanned out to every open client |
-| Page server → browser | HTTP | `http://100.105.184.42:5173/?controller=mac` | page and assets only |
+| Page server → browser | HTTP | `http://<pc-tailscale-ip>:5173/?controller=mac` | page and assets only |
 
 `?controller=mac` (or any HTTPS page) points the browser at the bridge on its own machine (`127.0.0.1`). Without it the browser uses the page's hostname, port 8787.
 
 ## 2. Message format
 
-Each UDP datagram, and each WebSocket frame, is one complete JSON object:
+Each UDP datagram, each WebSocket frame, and each `PKT` line on USB (after the `PKT ` prefix) is one complete JSON object:
 
 ```json
 {"player":1,"x":0.0,"y":-0.734,"attack":true,"defend":false,"ability":false}
@@ -49,10 +55,15 @@ Every message is the **full state**, not an event. Releases and a centred stick 
 | Stick dead zone | 0.12 of travel, then rescaled so the ends still reach ±1 | `DEADZONE` |
 | Axis precision | rounded to 3 decimals | `axis()` |
 | Centre calibration | average of 32 samples over ~0.6 s at boot; **stick must be left alone** | `calibrate_center()` |
-| Wi-Fi | station mode (`STA_IF`); retries every ~16 s until it joins | `connect()` |
-| Send failure | prints the error, waits 250 ms, keeps going | main loop |
+| Wi-Fi | station mode (`STA_IF`); joins in the background and retries every 15 s; never blocks the send loop | `wifi_ready()`, `WIFI_RETRY_MS` |
+| Wi-Fi send | each reading sent by UDP only while Wi-Fi is joined; a failed send prints the error and the loop carries on | main loop |
+| USB send | every reading also printed over USB serial as `PKT {json}`, Wi-Fi or not (on by default) | `USB_SERIAL` |
 
-Gallery controller wiring (GPIO numbers): blue = GP16, white = GP17, green = GP18, stick click = GP19 (unused), stick on GP26/GP27 with `SWAP_XY = True` and `INVERT_Y = True` because the stick is mounted turned 90°.
+Gallery controller wiring (GPIO numbers): blue = GP16, white = GP17, green = GP18, stick click = GP19, stick on GP26/GP27 with `SWAP_XY = True` and `INVERT_Y = True` because the stick is mounted turned 90°. `SIDEWAYS_CLICK = True`: while the stick is clicked in and the left/right axis reads centre, up/down is sent as right/left (a workaround from when left/right was faulty).
+
+### USB script (`firmware/usb-bridge.py`)
+
+Runs on the Mac next to the bridge. It finds the Pico's USB serial port, reads lines at 115200 baud, forwards every line starting with `PKT ` to `127.0.0.1:41234` as a UDP datagram, prints other lines as Pico messages, and reconnects if the cable is unplugged.
 
 ## 4. Bridge (relay) behaviour
 
@@ -102,4 +113,4 @@ Keyboard equivalents: W/A/S/D move, F = blue, G = white, H = green. Player 2: ar
 
 ## 7. Limits
 
-This is a trusted-local-network protocol. It has no authentication, encryption, sequence numbers, reordering protection or rate limiting. Anyone on the same network who knows the port can send input. It carries no acknowledgements, so the controller can't tell whether anything is listening; the on-screen status label is the only feedback.
+This is a trusted-local-network protocol. It has no authentication, encryption, sequence numbers, reordering protection or rate limiting. Anyone on the same network who knows the port can send input. The USB path adds no protection either; it trusts whatever the serial port prints. The protocol carries no acknowledgements, so the controller can't tell whether anything is listening; the on-screen status label is the only feedback.

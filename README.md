@@ -35,7 +35,7 @@ The Linux PC only serves the page; the game runs in the Mac's browser, so it pla
 cd ~/Coding/bloomkeepers && npm run remote
 ```
 
-It prints the URL, e.g. `http://100.105.184.42:5173/?controller=mac`. It keeps running after you close SSH. `npm run remote:status` shows whether it is up; `npm run remote:stop` stops it. It binds only to the Tailscale address, so it is not exposed on the home network.
+It prints the URL, e.g. `http://<pc-tailscale-ip>:5173/?controller=mac`. It keeps running after you close SSH. `npm run remote:status` shows whether it is up; `npm run remote:stop` stops it. It binds only to the Tailscale address, so it is not exposed on the home network.
 
 **On the Mac:**
 
@@ -49,7 +49,7 @@ Any USB or Bluetooth gamepad also works without the bridge: stick or d-pad moves
 
 Sound effects are synthesised in the browser. Browsers keep audio silent until the first click or key press on the page, so press any key once if you are playing only with the Pico. **M** mutes; the menu footer has a sound toggle.
 
-**Away from home (e.g. at school):** this works as long as the PC is on, awake, and on Tailscale, and the Mac is on Tailscale. SSH in with `ssh gelo@100.105.184.42` and run `npm run remote` as above. The catch is the Pico: it must share a Wi-Fi network with the Mac, and it cannot join eduroam. Use an iPhone hotspot with **Maximize Compatibility** on, join both the Mac and the Pico to it, then rerun `~/bloomkeepers-controller/setup-mac.sh` so the Pico gets the hotspot's name/password and the Mac's new `HOST_IP` (the script asks for both). Run it again at home to switch back. If the PC sleeps or reboots, Tailscale or the server will be down: SSH in and `npm run remote` again.
+**Away from home (e.g. at school):** this works as long as the PC is on, awake, and on Tailscale, and the Mac is on Tailscale. SSH in with `ssh <user>@<pc-tailscale-ip>` and run `npm run remote` as above. The catch is the Pico: it must share a Wi-Fi network with the Mac, and it cannot join eduroam. Use an iPhone hotspot with **Maximize Compatibility** on, join both the Mac and the Pico to it, then rerun `~/bloomkeepers-controller/setup-mac.sh` so the Pico gets the hotspot's name/password and the Mac's new `HOST_IP` (the script asks for both). Run it again at home to switch back. If the PC sleeps or reboots, Tailscale or the server will be down: SSH in and `npm run remote` again.
 
 The Mac-side setup (first time, or after changing Wi-Fi) is in [docs/MAC_CONTROLLER.md](docs/MAC_CONTROLLER.md).
 
@@ -61,7 +61,7 @@ The Mac-side setup (first time, or after changing Wi-Fi) is in [docs/MAC_CONTROL
 
 It still needs the same Wi-Fi as the Mac and the Mac bridge running. Keep the stick centred for the first second after power-on while it calibrates. Plug it into the Mac only for setup (copying firmware/config, changing Wi-Fi with `setup-mac.sh`) or to watch live readings with `.venv/bin/mpremote resume repl` from `~/bloomkeepers-controller`.
 
-If the Mac can SSH to the PC but cannot open port 5173 directly, run `ssh -N -L 5173:100.105.184.42:5173 gelo@100.105.184.42` in a spare Mac terminal and open `http://127.0.0.1:5173/?controller=mac` instead.
+If the Mac can SSH to the PC but cannot open port 5173 directly, run `ssh -N -L 5173:<pc-tailscale-ip>:5173 <user>@<pc-tailscale-ip>` in a spare Mac terminal and open `http://127.0.0.1:5173/?controller=mac` instead.
 
 ## Bloomkeepers controls
 

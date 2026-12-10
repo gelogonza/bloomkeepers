@@ -7,7 +7,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 UF2="$HERE/RPI_PICO2_W-20260824-v1.29.0.uf2"
 VENV="$HERE/.venv"
-GAME_URL="http://100.105.184.42:5173/?controller=mac"
+GAME_URL="${GAME_URL:-http://<pc-tailscale-ip>:5173/?controller=mac}"  # set GAME_URL to the PC's Tailscale address (tailscale ip -4 on the PC)
 
 # Current assembled controller: blue=GP16, white=GP17, green=GP18, stick click=GP19.
 # Stick is mounted turned 90 degrees: swap axes, then flip vertical so up = -1.

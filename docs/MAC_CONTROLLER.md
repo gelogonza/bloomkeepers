@@ -40,7 +40,7 @@ If the page says `CONTROLLER NO INPUT`, the bridge is running but no Pico packet
 The Linux machine has a ready-to-copy archive with the bridge, Pico program, and the stable Pico 2 W MicroPython UF2 at `/tmp/bloomkeepers-mac-controller.tar.gz`. In a **Mac terminal**, run:
 
 ```sh
-scp gelo@100.105.184.42:/tmp/bloomkeepers-mac-controller.tar.gz ~/Downloads/
+scp <user>@<pc-tailscale-ip>:/tmp/bloomkeepers-mac-controller.tar.gz ~/Downloads/
 mkdir -p ~/bloomkeepers-controller
 tar -xzf ~/Downloads/bloomkeepers-mac-controller.tar.gz -C ~/bloomkeepers-controller
 cd ~/bloomkeepers-controller/bridge
@@ -54,7 +54,7 @@ If the Pico is in BOOTSEL mode, Finder may show a drive called `RP2350` (or `RPI
 
 ## 3. Open the arcade in Mac bridge mode
 
-Open **`http://100.105.184.42:5173/?controller=mac`** in the Mac browser. The `controller=mac` switch tells the browser to connect to `ws://127.0.0.1:8787` on the Mac rather than to the Linux bridge. The arcade header shows `CONTROLLER NO INPUT` once the Mac bridge is reached, and `CONTROLLER CONNECTED` only while Pico packets are arriving.
+Open **`http://<pc-tailscale-ip>:5173/?controller=mac`** in the Mac browser. The `controller=mac` switch tells the browser to connect to `ws://127.0.0.1:8787` on the Mac rather than to the Linux bridge. The arcade header shows `CONTROLLER NO INPUT` once the Mac bridge is reached, and `CONTROLLER CONNECTED` only while Pico packets are arriving.
 
 Move the joystick. On the arcade menu, up/down changes the highlighted game. Press Attack to enter. In a short game, Attack starts or retries and Defend returns to the arcade. In Bloomkeepers, Attack starts; hold Defend + Ability for 1.5 seconds to return. Dew stays absent with the one-controller setup.
 
@@ -67,3 +67,13 @@ Move the joystick. On the arcade menu, up/down changes the highlighted game. Pre
 5. If movement is reversed, change `INVERT_X` or `INVERT_Y` in the Pico config and restart the Pico.
 
 This software path was tested with a local bridge and browser, but the physical Pico, Mac Wi-Fi route, and actual assembled controller have not been tested here.
+
+## Playing over the USB cable instead of Wi-Fi
+
+The firmware also prints every reading over USB as a `PKT {json}` line. If Wi-Fi is down, or the controller is plugged into the Mac anyway, run the USB script next to the bridge:
+
+```sh
+cd ~/bloomkeepers-controller && .venv/bin/python firmware/usb-bridge.py
+```
+
+It forwards each reading to the bridge's UDP port, so the game behaves exactly as it does over Wi-Fi. Close anything else holding the Pico's port first (mpremote, Thonny). This is how the controller ran at Gallery Night after the power bank died.

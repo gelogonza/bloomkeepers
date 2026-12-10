@@ -90,22 +90,33 @@ def axis(value, center, invert):
     return round(result if scaled > 0 else -result, 3)
 
 
-def connect(wlan):
-    while not wlan.isconnected():
+# Wi-Fi never blocks the loop: the controller keeps reporting over USB while Wi-Fi is down
+# or absent, and retries joining every 15 seconds in the background.
+WIFI_RETRY_MS = 15000
+wifi_attempt = None
+wifi_reported = False
+
+
+def wifi_ready(wlan, now):
+    global wifi_attempt, wifi_reported
+    if wlan.isconnected():
+        if not wifi_reported:
+            print("Wi-Fi connected:", wlan.ifconfig()[0])
+            wifi_reported = True
+        return True
+    wifi_reported = False
+    if wifi_attempt is None or time.ticks_diff(now, wifi_attempt) >= WIFI_RETRY_MS:
+        if wifi_attempt is not None:
+            print("Wi-Fi unavailable; retrying")
+            wlan.disconnect()
         print("Connecting to Wi-Fi...")
         wlan.active(True)
         if config.WIFI_PASSWORD:
             wlan.connect(config.WIFI_SSID, config.WIFI_PASSWORD)
         else:
             wlan.connect(config.WIFI_SSID)
-        started = time.ticks_ms()
-        while not wlan.isconnected() and time.ticks_diff(time.ticks_ms(), started) < 15000:
-            time.sleep_ms(250)
-        if not wlan.isconnected():
-            print("Wi-Fi unavailable; retrying")
-            wlan.disconnect()
-            time.sleep_ms(1000)
-    print("Wi-Fi connected:", wlan.ifconfig()[0])
+        wifi_attempt = now
+    return False
 
 
 center_x, center_y = calibrate_center()
@@ -144,11 +155,13 @@ sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 destination = (config.HOST_IP, PORT)
 last_debug = time.ticks_ms()
 
-while True:
-    if not wlan.isconnected():
-        connect(wlan)
+# USB_SERIAL: also print every reading over USB as "PKT {json}", so a Mac script
+# (firmware/usb-bridge.py) can forward it when the controller is plugged in instead of on Wi-Fi.
+USB_SERIAL = getattr(config, "USB_SERIAL", True)
 
+while True:
     now = time.ticks_ms()
+    online = wifi_ready(wlan, now)
     click = stick_click.pressed(now)
     x, y = direction(click)
     packet = {
@@ -159,13 +172,16 @@ while True:
         "defend": defend.pressed(now),
         "ability": ability.pressed(now),
     }
-    try:
-        sock.sendto(ujson.dumps(packet).encode(), destination)
-    except OSError as exc:
-        print("UDP send failed:", exc)
-        time.sleep_ms(250)
+    data = ujson.dumps(packet)
+    if online:
+        try:
+            sock.sendto(data.encode(), destination)
+        except OSError as exc:
+            print("UDP send failed:", exc)
+    if USB_SERIAL:
+        print("PKT", data)
 
     if config.DEBUG and time.ticks_diff(now, last_debug) >= 1000:
-        print(packet, "stick click:", click)
+        print(packet, "stick click:", click, "wifi:", online)
         last_debug = now
     time.sleep_ms(SEND_INTERVAL_MS)
