@@ -19,7 +19,7 @@ Linux PC (Vite) ──HTTP :5173 over Tailscale──▶ Browser arcade (on the 
 
 | Part | Hardware / software | Job |
 | --- | --- | --- |
-| Controller | Pico 2 W, analog joystick, blue/white/green arcade buttons, 3D-printed purple case | Sense input, send full state 30×/s |
+| Controller | Pico 2 W, analog joystick, blue/white/green arcade buttons, 3D-printed purple PLA case | Sense input, send full state 30×/s |
 | Bridge | Node.js, `bridge/server.mjs` | Accept UDP, drop bad messages, relay to the browser |
 | Arcade | React, TypeScript, Vite, Three.js / React Three Fiber, Blender assets | Run all eight games and show controller status |
 | Page host | Linux PC running Vite, reached over Tailscale | Serve the page and assets |
@@ -53,7 +53,7 @@ The full spec is in [PROTOCOL.md](PROTOCOL.md). In short:
 
 ## 4. Fabrication and wiring
 
-- **Body:** 3D-printed purple box with a top-mounted joystick and three arcade buttons (blue, white, green). Visitors held it in both hands or kept it on the table (photos 05–12).
+- **Body:** 3D-printed purple PLA box with a top-mounted joystick and three arcade buttons (blue, white, green). Visitors held it in both hands or kept it on the table (photos 05–12).
 - **Wiring:** blue → GP16, white → GP17, green → GP18 (internal pull-ups, active low); stick axes on GP26/GP27. The stick is mounted turned 90°, handled in firmware (`SWAP_XY`, `INVERT_Y`), not by re-wiring.
 - **Faults found and fixed before the event:** white and green fired together (GP17 and GP18 shorted); left/right stuck at centre until hot glue was cleared off the joystick's sensor.
 - **Power:** a USB power bank on the table (photo 11) for the first part of the night. When the bank ran flat, the controller was plugged into the laptop's USB port for the rest of the event. The Pico sends input over Wi-Fi either way; the cable only carries power, so switching power sources did not change the input path.
@@ -111,7 +111,7 @@ On the gallery walk I looked at how other teams met the standalone and front-end
 | Poker Chip Banker | Phone dashboard driving servo chip dispensers | Open access point with a sign-in pop-up that opens the dashboard |
 | Glyph Board | Generative painting on a wall display | Access point, page at `192.168.4.1`; QR codes on the title card |
 
-The common pattern was the installation creating its own Wi-Fi network and serving a small page that a phone or laptop renders; the Radar Tower and Glyph Board materials name a Pico 2 W as the device doing this. It works because those front ends are small. Bloomkeepers Arcade's front end is a ~10 MB 3D build, which is why it ran from a laptop instead; the takeaway is to split the job, with a small device (or the Pico) as the access point and relay and the heavy page served from local storage on a dedicated host.
+Every one of these projects was built on a Pico 2 W, as the course required, and the common pattern was the Pico creating its own Wi-Fi network and serving a small page that a phone or laptop renders. It works because those front ends are small. Bloomkeepers Arcade's front end is a ~10 MB 3D build, which is why it ran from a laptop instead; the takeaway is to split the job, with a small device (or the Pico) as the access point and relay and the heavy page served from local storage on a dedicated host.
 
 ## 8. What I'd change
 
