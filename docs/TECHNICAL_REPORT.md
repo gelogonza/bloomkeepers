@@ -92,13 +92,13 @@ My own account from the table, recorded the day after; counts are estimates, not
 | --- | --- |
 | Visitors who played | About 8 |
 | Games per visitor | Every visitor played at least one game |
-| Games picked most often | Bloomkeepers (a lot of visitors); Gridiron Grove and Firefly Courier (some) |
+| Games picked most often | Bloomkeepers (a lot of visitors); Gridiron Grove, Firefly Courier and Crossed Wires (some) |
 | Controller power | Power bank ran flat partway through; the controller was moved to laptop USB power for the rest of the event |
 | Did strangers start a game without help (within ~15 s)? | Not recorded |
 | Where people got stuck | Not recorded |
 | Comments or reactions | Not recorded |
 
-The longest game, Bloomkeepers, was the most popular choice, even though the short games were added specifically for quick drop-in play. Taken together with the photos, visitors chose at least five of the eight games.
+The longest game, Bloomkeepers, was the most popular choice, even though the short games were added specifically for quick drop-in play. Taken together with the photos, visitors chose at least six of the eight games: Bloomkeepers, Gridiron Grove, Firefly Courier, Crossed Wires, Colorball and Seed Volley.
 
 ## 7. Comparison with other installations
 
